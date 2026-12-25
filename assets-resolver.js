@@ -3,7 +3,8 @@
   var MIME={webp:'image/webp',png:'image/png',otf:'font/otf',jpg:'image/jpeg'};
   window.spAsset=function(path){
     path=path.replace(/^about:blank#/,'');
-    var b64=(window.__SP_ASSETS__||{})[path];
+    var A=window.__SP_ASSETS__||{}, b64=A[path];
+    if(!b64 && A[path+'#0']){b64='';for(var n=0;A[path+'#'+n];n++)b64+=A[path+'#'+n];}
     if(!b64)return path;
     var ext=path.split('.').pop().toLowerCase();
     return 'data:'+(MIME[ext]||'application/octet-stream')+';base64,'+b64;
