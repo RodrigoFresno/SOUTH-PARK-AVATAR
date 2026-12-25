@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<title>South Park Avatar Creator</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.svg">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face{font-family:'FuturaStd';src:url('about:blank#FuturaStd-ExtraBold.otf') format('opentype');font-weight:800}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:'FuturaStd','Arial Black',Arial,sans-serif;color:#fff}
+#app{position:fixed;inset:0;height:100dvh;background:#111 url('about:blank#ui/fundo-hd.webp') center/cover no-repeat;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.screen.on{display:flex}
+button{background:none;border:0;cursor:pointer;font-family:inherit;color:#fff;padding:0}
+button img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.btn{position:relative;flex:none}
+.btn:active{filter:brightness(1.15)}
+/* ---------- SPLASH ---------- */
+#splash{justify-content:flex-start}
+#splash .sp{width:min(82vw,400px);margin-top:3dvh}
+#splash .ac{width:min(106vw,550px);max-width:none;margin-top:-1dvh}
+#splash .key{width:min(110vw,570px);max-width:none;margin-top:1dvh}
+#splash .cyo{width:min(98vw,510px);margin-top:0}
+#splash .menu{margin-top:auto;display:flex;flex-direction:column;gap:14px;width:min(96vw,470px)}
+#splash .menu .btn{width:100%;aspect-ratio:529/104}
+/* ---------- CUSTOMIZER ---------- */
+.topbar{display:flex;gap:8px;width:100%;max-width:560px}
+.topbar .btn{flex:1;aspect-ratio:300/72}
+#secTitle{height:44px;max-width:96vw;object-fit:contain;margin-top:8px;transition:opacity .18s,transform .18s}
+#charWrap{position:relative;flex:1;width:100%;max-width:560px;min-height:0}
+#charCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.arrow{position:absolute;width:54px;height:74px;z-index:5}
+.arrow img{object-fit:contain}
+#arrL{left:0;top:50%;transform:translateY(-50%)}
+#arrR{right:0;top:50%;transform:translateY(-50%)}
+#arrT{left:50%;top:0;transform:translateX(-50%);width:74px;height:54px}
+#arrB{left:50%;bottom:0;transform:translateX(-50%);width:74px;height:54px}
+.bottombar{display:flex;gap:8px;width:100%;max-width:560px}
+.bottombar .btn{flex:1;aspect-ratio:240/72}
+/* accessories grid */
+#accGrid{display:none;width:100%;max-width:560px;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 2px}
+#accGrid.on{display:grid}
+.tile{position:relative;aspect-ratio:1;background:#434343 url('about:blank#ui/singleTile.webp') center/100% 100% no-repeat;border-radius:14px}
+.tile canvas{position:absolute;inset:3%;width:94%;height:94%}
+.tile.sel::after{content:'';position:absolute;inset:-3px;background:url('about:blank#ui/singleTile_selected.webp') center/100% 100% no-repeat;pointer-events:none}
+#accPage{font-size:15px;letter-spacing:2px;text-shadow:0 2px 3px #000;display:none}
+#accPage.on{display:block}
+/* ---------- OVERLAYS ---------- */
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:20;
+  background:rgba(0,0,0,.55);padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.overlay.on{display:flex}
+.panel{position:relative;width:min(94vw,470px);max-height:100%;display:flex;flex-direction:column;align-items:center;
+  padding:26px 34px 30px;background-size:100% 100%;background-repeat:no-repeat}
+.panel .ptitle{width:86%;max-width:380px;margin-bottom:16px}
+.mbtn{position:relative;width:100%;aspect-ratio:470/80;margin-top:9px;background:url('about:blank#ui/Menu_itemBtn_out.webp') center/100% 100% no-repeat}
+.mbtn.light{background-image:url('about:blank#ui/Menu_itemBtn_light.webp')}
+.mbtn:active{background-image:url('about:blank#ui/Menu_itemBtn_over.webp')}
+.mbtn span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(19px,5.6vw,27px);letter-spacing:1px;text-shadow:0 2px 2px rgba(0,0,0,.6)}
+#navPanel{background-image:url('about:blank#ui/navMenu_bg.webp')}
+#ssPanel{background-image:url('about:blank#ui/ssMenu_bg.webp')}
+#namePanel{background-image:url('about:blank#ui/ssMenu_namingScrimBG.webp')}
+#nameInput{width:100%;height:54px;border:3px solid #222;border-radius:10px;background:#fff;color:#111;
+  font-family:inherit;font-size:24px;text-align:center;text-transform:uppercase;outline:none;-webkit-user-select:text;user-select:text}
+/* color */
+#colorOverlay{align-items:flex-end;background:rgba(0,0,0,.35)}
+#colorPanel{width:min(96vw,520px);background:rgba(20,20,20,.92);border-radius:22px;padding:16px 16px 12px;
+  display:flex;flex-direction:column;align-items:center;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#colorPanel .ptitle{width:78%}
+#spectrum{width:100%;aspect-ratio:592/204;border-radius:10px;touch-action:none}
+#colorPanel .hint{width:82%;margin-top:8px}
+#colorClose{width:100%;aspect-ratio:608/72;margin-top:10px}
+/* instructions */
+#instrOverlay{background:rgba(0,0,0,.72);flex-direction:column}
+#instrOverlay img.txt{width:min(84vw,400px)}
+#instrClose{width:min(92vw,440px);aspect-ratio:608/72;margin-top:26px}
+/* ---------- GALLERY / RANDOMIZER ---------- */
+.bigtitle{width:min(92vw,470px);margin-top:4px}
+.charbox{position:relative;flex:1;width:100%;max-width:560px;min-height:0}
+.charbox canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#galL{left:0;top:50%;transform:translateY(-50%)}
+#galR{right:0;top:50%;transform:translateY(-50%)}
+#galName{font-size:clamp(24px,7vw,36px);letter-spacing:2px;text-transform:uppercase;text-shadow:0 3px 4px #000;min-height:44px}
+.galbtns{display:flex;flex-direction:column;gap:9px;width:100%;max-width:560px}
+.galbtns .row{display:flex;gap:8px}
+.galbtns .wide{width:100%}
+.galbtns .btn{flex:1;aspect-ratio:300/72}
+.galbtns .wide{aspect-ratio:608/72}
+.shake{width:min(82vw,400px);margin-top:2px}
+#toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%) translateY(20px);
+  background:rgba(0,0,0,.85);border:2px solid #ffd83d;border-radius:14px;padding:12px 20px;font-size:17px;letter-spacing:1px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:40;text-align:center;max-width:90vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;background:#000}
+#loading img{width:min(80vw,380px);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+@media (max-height:700px){#secTitle{height:34px}.arrow{width:44px;height:60px}#arrT,#arrB{width:60px;height:44px}}
+</style>
+<script src="assets-0.js"></script>
+<script src="assets-1.js"></script>
+<script src="assets-2.js"></script>
+<script src="assets-3.js"></script>
+<script src="assets-4.js"></script>
+<script src="assets-resolver.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="loading"><img data-src="ui/splash_avatarCreatorText.webp" alt=""></div>
+
+  <!-- SPLASH -->
+  <section class="screen" id="splash">
+    <img class="sp" data-src="ui/splash_southParkText.webp" alt="South Park">
+    <img class="ac" data-src="ui/splash_avatarCreatorText.webp" alt="Avatar Creator">
+    <img class="key" data-src="ui/splash_keyArt.webp" alt="">
+    <img class="cyo" data-src="ui/splash_createYourOwnText.webp" alt="Create your own South Park character!">
+    <div class="menu">
+      <button class="btn" id="btnNew" data-out="ui/newAvatarBtn_out.webp" data-over="ui/newAvatarBtn_over.webp"><img data-src="ui/newAvatarBtn_out.webp" alt="New Avatar"></button>
+      <button class="btn" id="btnGallery" data-out="ui/editAvatarBtn_out.webp" data-over="ui/editAvatarBtn_over.webp"><img data-src="ui/editAvatarBtn_out.webp" alt="Avatar Gallery"></button>
+      <button class="btn" id="btnRandomizer" data-out="ui/randomizerBtn_out.webp" data-over="ui/randomizerBtn_over.webp"><img data-src="ui/randomizerBtn_out.webp" alt="Randomizer"></button>
+    </div>
+  </section>
+
+  <!-- CUSTOMIZER -->
+  <section class="screen" id="customizer">
+    <div class="topbar">
+      <button class="btn" id="btnNav" data-out="ui/iPhone_navBtn_out.webp" data-over="ui/iPhone_navBtn_over.webp"><img data-src="ui/iPhone_navBtn_out.webp" alt="Navigation"></button>
+      <button class="btn" id="btnSaveShare" data-out="ui/iPhone_ssBtn_out.webp" data-over="ui/iPhone_ssBtn_over.webp"><img data-src="ui/iPhone_ssBtn_out.webp" alt="Save / Share"></button>
+    </div>
+    <img id="secTitle" data-src="ui/title_bodyStyle.webp" alt="">
+    <div id="charWrap">
+      <canvas id="charCanvas" width="1000" height="1280"></canvas>
+      <button class="arrow" id="arrT" data-out="ui/arrow_top.webp" data-over="ui/arrow_topGlow.webp"><img data-src="ui/arrow_top.webp" alt="Previous section"></button>
+      <button class="arrow" id="arrB" data-out="ui/arrow_bottom.webp" data-over="ui/arrow_bottomGlow.webp"><img data-src="ui/arrow_bottom.webp" alt="Next section"></button>
+      <button class="arrow" id="arrL" data-out="ui/arrow_left.webp" data-over="ui/arrow_leftGlow.webp"><img data-src="ui/arrow_left.webp" alt="Previous"></button>
+      <button class="arrow" id="arrR" data-out="ui/arrow_right.webp" data-over="ui/arrow_rightGlow.webp"><img data-src="ui/arrow_right.webp" alt="Next"></button>
+    </div>
+    <div id="accPage"></div>
+    <div id="accGrid"></div>
+    <div class="bottombar">
+      <button class="btn" id="btnColor" data-out="ui/iPhone_colorBtn_out.webp" data-over="ui/iPhone_colorBtn_over.webp"><img data-src="ui/iPhone_colorBtn_out.webp" alt="Color"></button>
+      <button class="btn" id="btnRandom" data-out="ui/iPhone_randomBtn_out.webp" data-over="ui/iPhone_randomBtn_over.webp"><img data-src="ui/iPhone_randomBtn_out.webp" alt="Random"></button>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="screen" id="gallery">
+    <img class="bigtitle" data-src="ui/ag_avatarGalleryText.webp" alt="Avatar Gallery">
+    <div class="charbox">
+      <canvas id="galCanvas" width="1000" height="1280"></canvas>
+      <button class="arrow" id="galL" data-out="ui/arrow_left.webp" data-over="ui/arrow_leftGlow.webp"><img data-src="ui/arrow_left.webp" alt="Previous"></button>
+      <button class="arrow" id="galR" data-out="ui/arrow_right.webp" data-over="ui/arrow_rightGlow.webp"><img data-src="ui/arrow_right.webp" alt="Next"></button>
+    </div>
+    <div id="galName"></div>
+    <div class="galbtns">
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <button class="btn wide" id="galEdit" data-out="ui/iPhone_agEditCharBtn_out.webp" data-over="ui/iPhone_agEditCharBtn_over.webp"><img data-src="ui/iPhone_agEditCharBtn_out.webp" alt="Edit"></button>
+        <button class="btn wide" id="galDelete" data-out="ui/iPhone_agDeleteBtn_out.webp" data-over="ui/iPhone_agDeleteBtn_over.webp" style="width:100%"><img data-src="ui/iPhone_agDeleteBtn_out.webp" alt="Delete"></button>
+      </div>
+      <button class="btn wide" id="galClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+    </div>
+  </section>
+
+  <!-- RANDOMIZER -->
+  <section class="screen" id="randomizer">
+    <img class="bigtitle" data-src="ui/randomizer_randomizerText.webp" alt="Randomizer">
+    <div class="charbox"><canvas id="randCanvas" width="1000" height="1280"></canvas></div>
+    <img class="shake" data-src="ui/randomizer_shakeToRandomizeText.webp" alt="Shake to randomize">
+    <div class="galbtns">
+      <button class="btn wide" id="randAgain" data-out="ui/iPhone_rRandomBtn_out.webp" data-over="ui/iPhone_rRandomBtn_over.webp"><img data-src="ui/iPhone_rRandomBtn_out.webp" alt="Randomize"></button>
+      <div class="row">
+        <button class="btn" id="randEdit" data-out="ui/iPhone_rEditBtn_out.webp" data-over="ui/iPhone_rEditBtn_over.webp"><img data-src="ui/iPhone_rEditBtn_out.webp" alt="Edit"></button>
+        <button class="btn" id="randSave" data-out="ui/iPhone_rSaveBtn_out.webp" data-over="ui/iPhone_rSaveBtn_over.webp"><img data-src="ui/iPhone_rSaveBtn_out.webp" alt="Save"></button>
+      </div>
+      <button class="btn wide" id="randClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+    </div>
+  </section>
+
+  <!-- NAVIGATION -->
+  <div class="overlay" id="navOverlay">
+    <div class="panel" id="navPanel">
+      <img class="ptitle" data-src="ui/navMenu_navigationText.webp" alt="Navigation">
+      <div id="navBtns" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- SAVE / SHARE -->
+  <div class="overlay" id="ssOverlay">
+    <div class="panel" id="ssPanel">
+      <img class="ptitle" data-src="ui/ssMenu_saveShareText.webp" alt="Save / Share">
+      <button class="mbtn" id="ssSaveAvatar"><span>SAVE AVATAR</span></button>
+      <button class="mbtn" id="ssSavePhotos"><span>SAVE TO PHOTOS</span></button>
+      <button class="mbtn" id="ssShare"><span>SHARE</span></button>
+      <button class="mbtn" id="ssClose"><span>CLOSE</span></button>
+    </div>
+  </div>
+
+  <!-- NAMING -->
+  <div class="overlay" id="nameOverlay">
+    <div class="panel" id="namePanel">
+      <img class="ptitle" data-src="ui/ssMenu_namingSAText.webp" alt="Name your avatar">
+      <input id="nameInput" maxlength="24" placeholder="ENTER NAME" autocomplete="off">
+      <button class="mbtn" id="nameSave"><span>SAVE</span></button>
+      <button class="mbtn" id="nameClose"><span>CLOSE</span></button>
+    </div>
+  </div>
+
+  <!-- COLOR -->
+  <div class="overlay" id="colorOverlay">
+    <div id="colorPanel">
+      <img class="ptitle" data-src="ui/colorMenu_adjustColorText.webp" alt="Adjust color">
+      <canvas id="spectrum" width="592" height="204"></canvas>
+      <img class="hint" data-src="ui/colorMenu_tapToSelectText.webp" alt="Tap to select">
+      <button class="btn" id="colorClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div class="overlay" id="instrOverlay">
+    <img class="txt" data-src="ui/instructionsText.webp" alt="Tap the arrows or swipe to navigate">
+    <button class="btn" id="instrClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const SECTIONS=[
+ {key:'body',   title:'ui/title_bodyStyle.webp',   nav:null},
+ {key:'skin',   title:'ui/title_skinTone.webp',    nav:'SKIN TONE'},
+ {key:'hair',   title:'ui/title_hairstyle.webp',   nav:'HAIRSTYLE'},
+ {key:'shirts', title:'ui/title_top.webp',         nav:'TOPS'},
+ {key:'pants',  title:'ui/title_bottoms.webp',     nav:'BOTTOMS'},
+ {key:'expression',title:'ui/title_emotion.webp',  nav:'EMOTION'},
+ {key:'accessories',title:'ui/title_accessories.webp',nav:'ACCESSORIES'},
+];
+const ACC_CATS=['hats','eye accessory','facial hair','face feature','neck accessory','chest accessory','hand accessory','mouth accessory','back'];
+const NONE_OK={hair:1,shirts:1,pants:1};
+let CAT=null;
+const imgCache=new Map();
+function loadImg(src){
+  if(!imgCache.has(src)){
+    imgCache.set(src,new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=(window.spAsset?window.spAsset(src):src);}));
+  }
+  return imgCache.get(src);
+}
+/* ---------- estado ---------- */
+function blankState(){return{body:0,skin:0,extra:{head:-1,eyes:null,brown:0},sel:{hair:-1,shirts:-1,pants:-1,expression:0,
+  'hats':-1,'eye accessory':-1,'facial hair':-1,'face feature':-1,'neck accessory':-1,
+  'chest accessory':-1,'hand accessory':-1,'mouth accessory':-1,'back':-1},colors:{},name:''};}
+let state=blankState();
+let section=0, accPage=0, colorGroup=null, colorCat=null;
+let gallery=[], galIndex=0, randState=null, saveFrom='customizer';
+
+const PRESETS=[{"name": "Stan", "body": 0, "skin": 0, "sel": {"shirts": 67, "expression": 0, "hats": 31}, "colors": {}, "extra": {"head": 0, "eyes": [73.58, 115.13, 103.53], "brown": 0}}, {"name": "Kyle", "body": 0, "skin": 0, "sel": {"shirts": 68, "expression": 0, "hats": 32}, "colors": {}, "extra": {"head": 1, "eyes": [74.87, 118.7, 100.92], "brown": 0}}, {"name": "Cartman", "body": 5, "skin": 0, "sel": {"hats": 31, "hair": 64, "shirts": 67, "expression": 9}, "colors": {}, "extra": {"head": 2, "eyes": [85.43, 152.27, 87.42], "brown": 1}}, {"name": "Kenny", "body": 0, "skin": 0, "sel": {"hats": 36, "shirts": 70, "expression": 0}, "colors": {}, "extra": {"head": -1, "eyes": null, "brown": 0}}, {"name": "Butters", "body": 0, "skin": 0, "sel": {"shirts": 71, "expression": 1, "hair": 64}, "colors": {}, "extra": {"head": 3, "eyes": [74.6, 118.05, 102.37], "brown": 0}}, {"name": "Wendy", "body": 0, "skin": 0, "sel": {"shirts": 72, "expression": 0, "hats": 35}, "colors": {}, "extra": {"head": 4, "eyes": [77.16, 118.0, 100.34], "brown": 0}}, {"name": "Tolkien", "body": 0, "skin": 3, "sel": {"shirts": 73, "expression": 0, "hair": 65}, "colors": {}, "extra": {"head": 5, "eyes": [72.95, 116.42, 104.98], "brown": 0}}, {"name": "Craig", "body": 0, "skin": 0, "sel": {"shirts": 74, "expression": 0, "hats": 34}, "colors": {}, "extra": {"head": 6, "eyes": [76.59, 119.07, 99.76], "brown": 0}}, {"name": "Tweek", "body": 0, "skin": 0, "sel": {"shirts": 75, "expression": 4, "hair": 66}, "colors": {}, "extra": {"head": 7, "eyes": [79.91, 138.62, 93.28], "brown": 0}}, {"name": "Jimmy", "body": 0, "skin": 0, "sel": {"shirts": 76, "expression": -1}, "colors": {}, "extra": {"head": 8, "eyes": [96.5, 113.29, 94.25], "brown": 0}}, {"name": "Timmy", "body": 0, "skin": 0, "sel": {"shirts": 77, "expression": -1}, "colors": {}, "extra": {"head": 9, "eyes": [75.0, 133.5, 94.25], "brown": 0}}, {"name": "Clyde", "body": 0, "skin": 0, "sel": {"shirts": 78, "expression": 0, "hair": 67}, "colors": {}, "extra": {"head": 10, "eyes": [73.58, 121.1, 104.4], "brown": 0}}, {"name": "Bebe", "body": 0, "skin": 0, "sel": {"shirts": 79, "expression": 1, "hair": 68}, "colors": {}, "extra": {"head": 11, "eyes": [79.19, 117.32, 102.37], "brown": 0}}];
+function presetState(p){
+  const s=blankState(); s.body=p.body; s.skin=p.skin; s.name=p.name;
+  Object.assign(s.sel,p.sel); s.colors=JSON.parse(JSON.stringify(p.colors||{}));
+  if(p.extra)s.extra=JSON.parse(JSON.stringify(p.extra));
+  return s;
+}
+/* ---------- render do personagem ---------- */
+const tintCache=new Map();
+function hexRGB(h){return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+async function layerCanvas(a,cat,st,scale){
+  const img=await loadImg('assets/'+a.s);
+  const ss=a.ss||1;
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round((a.dw||a.w)*scale)); c.height=Math.max(1,Math.round((a.dh||a.h)*scale));
+  const x=c.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  x.drawImage(img,a.x,a.y,a.w*ss,a.h*ss,0,0,c.width,c.height);
+  if(a.brown){
+    const id=x.getImageData(0,0,c.width,c.height),d=id.data;
+    for(let i=0;i<d.length;i+=4){
+      const py=Math.floor(i/4/c.width);
+      if(d[i+3]>40&&(d[i]+d[i+1]+d[i+2])/3<80&&py<c.height*0.55){d[i]=107;d[i+1]=58;d[i+2]=31;}
+    }
+    x.putImageData(id,0,0);
+  }
+  const col=(st.colors[cat]||{})[a.tg];
+  const skinCol=cat==='bodies'?skinHex(st):null;
+  if((col&&cat!=='bodies')||skinCol){
+    const key=a.s+'|'+a.x+','+a.y+'|'+(skinCol||col)+'|'+scale+'|'+(a.brown?'b':'');
+    if(tintCache.has(key))return tintCache.get(key);
+    const id=x.getImageData(0,0,c.width,c.height),d=id.data;
+    if(skinCol){
+      const[r,g,b]=hexRGB(skinCol);
+      for(let i=0;i<d.length;i+=4){
+        if(d[i+3]>10&&d[i]>190&&d[i+1]>150&&d[i+1]<250&&d[i+2]>100&&d[i+2]<230&&d[i]>d[i+1]&&d[i+1]>d[i+2]&&d[i]-d[i+2]>30){
+          d[i]=r;d[i+1]=g;d[i+2]=b;
+        }
+      }
+    }else{
+      const[tr,tg,tb]=hexRGB(col);
+      const base=a.base?hexRGB(a.base):[255,255,255];
+      const bl=Math.max(12,(base[0]+base[1]+base[2])/3);
+      for(let i=0;i<d.length;i+=4){
+        if(d[i+3]>0){
+          const lum=(d[i]+d[i+1]+d[i+2])/3, f=Math.min(1.6,lum/bl);
+          d[i]=Math.min(255,tr*f);d[i+1]=Math.min(255,tg*f);d[i+2]=Math.min(255,tb*f);
+        }
+      }
+    }
+    x.putImageData(id,0,0);
+    if(tintCache.size>400)tintCache.clear();
+    tintCache.set(key,c);
+  }
+  return c;
+}
+function skinHex(st){
+  const bt=CAT.bodyTypes[st.body];
+  const o=bt.parts['skin'][st.skin];
+  return o&&o.assets[0]?o.assets[0].skin:'fad8b2';
+}
+function collectLayers(st){
+  const bt=CAT.bodyTypes[st.body];
+  let holding=false;
+  for(const cat in st.sel){
+    const idx=st.sel[cat];
+    if(idx>=0&&bt.parts[cat]&&bt.parts[cat][idx]&&bt.parts[cat][idx].hh)holding=true;
+  }
+  const kennyObj=st.sel.hats>=0&&bt.parts['hats']&&bt.parts['hats'][st.sel.hats];
+  const kennyOn=!!(kennyObj&&kennyObj.kenny);
+  const shirtObj=st.sel.shirts>=0&&bt.parts['shirts']&&bt.parts['shirts'][st.sel.shirts];
+  const fullOn=!!(shirtObj&&shirtObj.full);
+  const extraHead=(!kennyOn&&st.extra&&st.extra.head>=0&&CAT.extraHeads)?CAT.extraHeads[st.extra.head]:null;
+  const layers=[];
+  const add=(cat,idx)=>{
+    if(idx==null||idx<0)return;
+    const o=bt.parts[cat]&&bt.parts[cat][idx]; if(!o)return;
+    for(const a0 of o.assets){
+      if(a0.skin!==undefined)continue;
+      let a=a0;
+      if(cat==='bodies'){
+        if(extraHead&&a.name==='head')continue;
+        if(kennyOn&&a.name==='head')continue;
+        if(fullOn&&a.name!=='head'&&!(a.integralHead&&!extraHead&&!kennyOn))continue;
+        if(a.name==='hands'&&holding)continue;
+        if((a.name||'').toLowerCase()==='holdinghands'&&!holding)continue;
+      }
+      if(cat==='expression'&&st.extra&&st.extra.eyes&&CAT.exprEyes&&CAT.exprEyes[idx]){
+        const t=st.extra.eyes,e=CAT.exprEyes[idx],sc=t[2]/e[2];
+        a=Object.assign({},a0,{ox:t[0]+(a0.ox-e[0])*sc,oy:t[1]+(a0.oy-e[1])*sc,
+          dw:a0.w*sc,dh:a0.h*sc,brown:st.extra.brown?1:0});
+      }
+      layers.push({cat,a});
+    }
+  };
+  add('bodies',0);
+  if(!fullOn)add('underwear',0);
+  if(extraHead)for(const a of extraHead.assets)layers.push({cat:'extrahead',a});
+  for(const cat of['back','pants','shirts','hair','expression','hats','eye accessory','facial hair',
+    'face feature','neck accessory','chest accessory','hand accessory','mouth accessory']){
+    if(kennyOn&&(cat==='hair'||cat==='expression'))continue;
+    if(fullOn&&cat==='pants')continue;
+    add(cat,st.sel[cat]);
+  }
+  layers.sort((p,q)=>p.a.z-q.a.z);
+  return{bt,layers,holding};
+}
+async function renderChar(canvas,st,scale){
+  scale=scale||4;
+  const{bt,layers}=collectLayers(st);
+  canvas.width=bt.width*scale; canvas.height=320*scale;
+  const x=canvas.getContext('2d');
+  x.clearRect(0,0,canvas.width,canvas.height);
+  x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+  let mask=null;
+  for(const{cat,a}of layers)if(a.mask)mask=a;
+  let maskCanvas=null;
+  if(mask){
+    maskCanvas=document.createElement('canvas');maskCanvas.width=canvas.width;maskCanvas.height=canvas.height;
+    const mc=await layerCanvas(mask,'hats',st,scale);
+    maskCanvas.getContext('2d').drawImage(mc,mask.ox*scale,mask.oy*scale);
+  }
+  for(const{cat,a}of layers){
+    if(a.mask)continue;
+    const c=await layerCanvas(a,cat,st,scale);
+    if(cat==='hair'&&maskCanvas){
+      const hc=document.createElement('canvas');hc.width=canvas.width;hc.height=canvas.height;
+      const hx=hc.getContext('2d');hx.drawImage(c,a.ox*scale,a.oy*scale);
+      hx.globalCompositeOperation='destination-in';hx.drawImage(maskCanvas,0,0);
+      x.drawImage(hc,0,0);
+    }else{
+      x.drawImage(c,a.ox*scale,a.oy*scale);
+    }
+  }
+  return canvas;
+}
+/* ---------- telas ---------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+}
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('on');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);
+}
+async function refreshChar(){await renderChar($('charCanvas'),state,4);}
+/* ---------- customizer ---------- */
+function sectionItems(){
+  const bt=CAT.bodyTypes[state.body],key=SECTIONS[section].key;
+  if(key==='body')return CAT.bodyTypes.map((b,i)=>i);
+  if(key==='skin')return bt.parts['skin'].map((o,i)=>i);
+  if(key==='accessories')return[];
+  const n=bt.parts[key].length;
+  return NONE_OK[key]?[-1,...Array(n).keys()]:[...Array(n).keys()];
+}
+function currentValue(){
+  const key=SECTIONS[section].key;
+  if(key==='body')return state.body;
+  if(key==='skin')return state.skin;
+  return state.sel[key];
+}
+async function setSection(i,announce=true){
+  section=(i+SECTIONS.length)%SECTIONS.length;
+  const key=SECTIONS[section].key;
+  const t=$('secTitle');
+  if(announce){t.style.opacity=0;t.style.transform='translateY(-8px)';}
+  t.src=(window.spAsset?window.spAsset(SECTIONS[section].title):SECTIONS[section].title);
+  requestAnimationFrame(()=>{t.style.opacity=1;t.style.transform='none';});
+  const acc=key==='accessories';
+  $('accGrid').classList.toggle('on',acc);
+  $('accPage').classList.toggle('on',acc);
+  $('charWrap').style.flex=acc?'0 1 46%':'1';
+  if(acc)await renderAccGrid();
+  await refreshChar();
+}
+async function cycleItem(dir){
+  const key=SECTIONS[section].key;
+  if(key==='accessories'){
+    const total=accItems().length,pages=Math.ceil(total/12);
+    accPage=(accPage+dir+pages)%pages;
+    await renderAccGrid();return;
+  }
+  const items=sectionItems();
+  let pos=items.indexOf(currentValue());
+  pos=(pos+dir+items.length)%items.length;
+  const v=items[pos];
+  if(key==='body'){
+    const old=state;state=blankState();
+    state.body=v;state.skin=old.skin;state.sel.expression=Math.max(0,Math.min(old.sel.expression,CAT.bodyTypes[v].parts['expression'].length-1));
+    if(v===5&&CAT.fatEyes)state.extra.eyes=CAT.fatEyes;
+  }else if(key==='skin'){state.skin=v;}
+  else{state.sel[key]=v;if(state.colors[key])delete state.colors[key];}
+  await refreshChar();
+}
+function accItems(){
+  const bt=CAT.bodyTypes[state.body],out=[];
+  for(const cat of ACC_CATS){
+    (bt.parts[cat]||[]).forEach((o,i)=>out.push({cat,idx:i,o}));
+  }
+  return out;
+}
+async function renderAccGrid(){
+  const items=accItems(),pages=Math.max(1,Math.ceil(items.length/12));
+  accPage=Math.min(accPage,pages-1);
+  $('accPage').textContent=(accPage+1)+' / '+pages;
+  const grid=$('accGrid');grid.innerHTML='';
+  const slice=items.slice(accPage*12,accPage*12+12);
+  for(const{cat,idx,o}of slice){
+    const b=document.createElement('button');
+    b.className='tile'+(state.sel[cat]===idx?' sel':'');
+    b.setAttribute('aria-label',cat+' '+(idx+1));
+    const c=document.createElement('canvas');c.width=100;c.height=100;b.appendChild(c);
+    const[sheet,tx,ty,tw,th]=o.thumb;
+    loadImg('assets/'+sheet).then(img=>{
+      const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+      const s=Math.min(100/tw,100/th);
+      x.drawImage(img,tx,ty,tw,th,(100-tw*s)/2,(100-th*s)/2,tw*s,th*s);
+    });
+    b.onclick=async()=>{
+      state.sel[cat]=(state.sel[cat]===idx?-1:idx);
+      if(state.colors[cat])delete state.colors[cat];
+      await renderAccGrid();await refreshChar();
+    };
+    grid.appendChild(b);
+  }
+}
+/* ---------- cor ---------- */
+function tintableGroups(){
+  const key=SECTIONS[section].key,bt=CAT.bodyTypes[state.body];
+  const cats=key==='accessories'?ACC_CATS:[key];
+  const groups=[];
+  for(const cat of cats){
+    const idx=state.sel[cat];if(idx==null||idx<0)continue;
+    const o=bt.parts[cat]&&bt.parts[cat][idx];if(!o)continue;
+    for(const a of o.assets)if(a.tint&&!groups.some(g=>g.cat===cat&&g.tg===a.tg))groups.push({cat,tg:a.tg});
+  }
+  return groups;
+}
+async function openColor(){
+  const groups=tintableGroups();
+  if(!groups.length){toast('NO COLOR TO ADJUST HERE');return;}
+  colorCat=groups[0].cat;colorGroup=groups[0].tg;
+  $('colorOverlay').classList.add('on');
+  const img=await loadImg('ui/colorMenu_spectrum.webp');
+  const c=$('spectrum'),x=c.getContext('2d');
+  x.drawImage(img,0,0,c.width,c.height);
+}
+function applySpectrumColor(ev){
+  const c=$('spectrum'),r=c.getBoundingClientRect();
+  const px=Math.floor((ev.clientX-r.left)/r.width*c.width);
+  const py=Math.floor((ev.clientY-r.top)/r.height*c.height);
+  if(px<0||py<0||px>=c.width||py>=c.height)return;
+  const d=c.getContext('2d').getImageData(px,py,1,1).data;
+  if(d[3]<10)return;
+  const hex=[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+  if(!state.colors[colorCat])state.colors[colorCat]={};
+  state.colors[colorCat][colorGroup]=hex;
+  refreshChar();
+}
+async function pickGroupAt(ev){
+  // toque no personagem escolhe o grupo de cor da peca tocada
+  const canvas=$('charCanvas'),r0=canvas.getBoundingClientRect();
+  const bt=CAT.bodyTypes[state.body];
+  const sc=Math.min(r0.width/bt.width,r0.height/320);
+  const r={left:r0.left+(r0.width-bt.width*sc)/2,top:r0.top+(r0.height-320*sc)/2,width:bt.width*sc,height:320*sc};
+  const fx=(ev.clientX-r.left)/r.width*bt.width, fy=(ev.clientY-r.top)/r.height*320;
+  const{layers}=collectLayers(state);
+  const sorted=[...layers].sort((a,b)=>b.a.z-a.a.z);
+  for(const{cat,a}of sorted){
+    if(!a.tint||a.mask)continue;
+    if(fx<a.ox||fx>a.ox+a.w||fy<a.oy||fy>a.oy+a.h)continue;
+    const c=await layerCanvas(a,cat,state,1);
+    const d=c.getContext('2d').getImageData(Math.floor(fx-a.ox),Math.floor(fy-a.oy),1,1).data;
+    if(d[3]>40){colorCat=cat;colorGroup=a.tg;toast('COLOR: '+cat.toUpperCase());return;}
+  }
+}
+/* ---------- random ---------- */
+function randomState(){
+  const s=blankState();
+  s.body=Math.floor(Math.random()*CAT.bodyTypes.length);
+  const bt=CAT.bodyTypes[s.body];
+  s.skin=Math.floor(Math.random()*bt.parts['skin'].length);
+  const pick=(cat,noneChance)=>{
+    const n=bt.parts[cat].length;
+    if(!n||Math.random()<noneChance)return-1;
+    return Math.floor(Math.random()*n);
+  };
+  s.sel.hair=pick('hair',0.08);s.sel.shirts=pick('shirts',0.05);s.sel.pants=pick('pants',0.05);
+  s.sel.expression=pick('expression',0);
+  if(s.body===5&&CAT.fatEyes)s.extra.eyes=CAT.fatEyes;
+  for(const cat of ACC_CATS)s.sel[cat]=pick(cat,cat==='hats'?0.45:0.78);
+  // cores aleatorias em algumas pecas tintaveis
+  const palette=['d42a2a','2a4d9b','2e9e4f','f58220','f7d038','7b4ba8','f2a7c3','3fa7a0','222222','ffffff','7a4a2b','37adb6'];
+  for(const cat of['hair','shirts','pants',...ACC_CATS]){
+    const idx=s.sel[cat];if(idx<0)continue;
+    const o=bt.parts[cat][idx];
+    for(const a of o.assets){
+      if(a.tint&&Math.random()<0.35){
+        if(!s.colors[cat])s.colors[cat]={};
+        s.colors[cat][a.tg]=palette[Math.floor(Math.random()*palette.length)];
+      }
+    }
+  }
+  return s;
+}
+/* ---------- galeria / saves ---------- */
+const LS_SAVES='spac-saves-v1',LS_DELETED='spac-deleted-presets-v1',LS_INSTR='spac-instructions-seen';
+function userSaves(){try{return JSON.parse(localStorage.getItem(LS_SAVES))||[]}catch(e){return[]}}
+function deletedPresets(){try{return JSON.parse(localStorage.getItem(LS_DELETED))||[]}catch(e){return[]}}
+function buildGallery(){
+  const del=deletedPresets();
+  gallery=[
+    ...PRESETS.filter(p=>!del.includes(p.name)).map(p=>({name:p.name,preset:true,st:presetState(p)})),
+    ...userSaves().map(s=>({name:s.name||'AVATAR',preset:false,st:s.st})),
+  ];
+}
+async function showGalleryItem(){
+  if(!gallery.length){$('galName').textContent='NO AVATARS';return;}
+  galIndex=(galIndex+gallery.length)%gallery.length;
+  const item=gallery[galIndex];
+  $('galName').textContent=item.name;
+  await renderChar($('galCanvas'),item.st,4);
+}
+/* ---------- export ---------- */
+async function exportPNG(st){
+  const c=document.createElement('canvas');
+  await renderChar(c,st,5);
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+async function downloadPNG(st){
+  const blob=await exportPNG(st);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(st.name||'south-park-avatar').replace(/\s+/g,'-').toLowerCase()+'.png';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('AVATAR SAVED AS PNG');
+}
+async function sharePNG(st){
+  const blob=await exportPNG(st);
+  const file=new File([blob],(st.name||'south-park-avatar')+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'South Park Avatar'});return;}catch(e){if(e.name==='AbortError')return;}
+  }
+  await downloadPNG(st);
+}
+/* ---------- botoes com estado _over ---------- */
+document.querySelectorAll('[data-out]').forEach(b=>{
+  const img=b.querySelector('img');
+  const over=()=>{img.src=b.dataset.over;};
+  const out=()=>{img.src=b.dataset.out;};
+  b.addEventListener('pointerdown',over);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,out));
+});
+/* ---------- navegacao overlay ---------- */
+function buildNav(){
+  const wrap=$('navBtns');wrap.innerHTML='';
+  SECTIONS.forEach((s,i)=>{
+    if(!s.nav)return;
+    const b=document.createElement('button');
+    b.className='mbtn'+(i===section?' light':'');
+    b.innerHTML='<span>'+s.nav+'</span>';
+    b.onclick=async()=>{$('navOverlay').classList.remove('on');await setSection(i);};
+    wrap.appendChild(b);
+  });
+  const so=document.createElement('button');so.className='mbtn';so.innerHTML='<span>START OVER</span>';
+  so.onclick=async()=>{
+    $('navOverlay').classList.remove('on');
+    state=blankState();accPage=0;await setSection(0);
+  };
+  wrap.appendChild(so);
+  const cl=document.createElement('button');cl.className='mbtn';cl.innerHTML='<span>CLOSE</span>';
+  cl.onclick=()=>$('navOverlay').classList.remove('on');
+  wrap.appendChild(cl);
+}
+/* ---------- eventos ---------- */
+async function enterCustomizer(st,sec){
+  state=st;accPage=0;show('customizer');
+  await setSection(sec||0);
+  if(!localStorage.getItem(LS_INSTR))$('instrOverlay').classList.add('on');
+}
+$('btnNew').onclick=()=>enterCustomizer(blankState(),0);
+$('btnGallery').onclick=async()=>{buildGallery();galIndex=0;show('gallery');await showGalleryItem();};
+$('btnRandomizer').onclick=async()=>{
+  randState=randomState();show('randomizer');
+  await renderChar($('randCanvas'),randState,4);
+  if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){
+    try{await DeviceMotionEvent.requestPermission();}catch(e){}
+  }
+};
+$('arrL').onclick=()=>cycleItem(-1);
+$('arrR').onclick=()=>cycleItem(1);
+$('arrT').onclick=()=>setSection(section-1);
+$('arrB').onclick=()=>setSection(section+1);
+$('btnNav').onclick=()=>{buildNav();$('navOverlay').classList.add('on');};
+$('btnSaveShare').onclick=()=>$('ssOverlay').classList.add('on');
+$('ssClose').onclick=()=>$('ssOverlay').classList.remove('on');
+$('ssSaveAvatar').onclick=()=>{
+  $('ssOverlay').classList.remove('on');saveFrom='customizer';
+  $('nameInput').value=state.name||'';
+  $('nameOverlay').classList.add('on');
+  setTimeout(()=>$('nameInput').focus(),60);
+};
+$('ssSavePhotos').onclick=async()=>{$('ssOverlay').classList.remove('on');await downloadPNG(state);};
+$('ssShare').onclick=async()=>{$('ssOverlay').classList.remove('on');await sharePNG(state);};
+$('nameClose').onclick=()=>$('nameOverlay').classList.remove('on');
+$('nameSave').onclick=()=>{
+  const name=($('nameInput').value.trim()||'AVATAR').toUpperCase();
+  const st=saveFrom==='randomizer'?randState:state;
+  st.name=name;
+  const saves=userSaves();saves.push({name,st:JSON.parse(JSON.stringify(st))});
+  localStorage.setItem(LS_SAVES,JSON.stringify(saves));
+  $('nameOverlay').classList.remove('on');
+  toast('THIS AVATAR HAS BEEN SAVED');
+};
+$('btnColor').onclick=openColor;
+$('colorClose').onclick=()=>$('colorOverlay').classList.remove('on');
+$('spectrum').addEventListener('pointerdown',applySpectrumColor);
+$('spectrum').addEventListener('pointermove',e=>{if(e.buttons)applySpectrumColor(e);});
+$('charCanvas').addEventListener('pointerdown',e=>{
+  if($('colorOverlay').classList.contains('on'))pickGroupAt(e);
+});
+$('btnRandom').onclick=async()=>{
+  const keepBody=state.body;
+  state=randomState();state.body=keepBody;
+  // re-sorteia pecas dentro do mesmo body type
+  const bt=CAT.bodyTypes[keepBody];
+  for(const cat in state.sel){
+    const n=bt.parts[cat]?bt.parts[cat].length:0;
+    if(state.sel[cat]>=n)state.sel[cat]=n?Math.floor(Math.random()*n):-1;
+  }
+  state.skin=Math.floor(Math.random()*bt.parts['skin'].length);
+  if(SECTIONS[section].key==='accessories')await renderAccGrid();
+  await refreshChar();
+};
+$('instrClose').onclick=()=>{
+  localStorage.setItem(LS_INSTR,'1');
+  $('instrOverlay').classList.remove('on');
+};
+/* galeria */
+$('galL').onclick=async()=>{galIndex--;await showGalleryItem();};
+$('galR').onclick=async()=>{galIndex++;await showGalleryItem();};
+$('galClose').onclick=()=>show('splash');
+$('galEdit').onclick=async()=>{
+  const item=gallery[galIndex];if(!item)return;
+  await enterCustomizer(JSON.parse(JSON.stringify(item.st)),1);
+};
+$('galDelete').onclick=async()=>{
+  const item=gallery[galIndex];if(!item)return;
+  if(item.preset){
+    const del=deletedPresets();del.push(item.name);
+    localStorage.setItem(LS_DELETED,JSON.stringify(del));
+  }else{
+    const saves=userSaves();
+    const userIdx=galIndex-gallery.filter(g=>g.preset).length;
+    saves.splice(userIdx,1);
+    localStorage.setItem(LS_SAVES,JSON.stringify(saves));
+  }
+  buildGallery();
+  if(galIndex>=gallery.length)galIndex=gallery.length-1;
+  await showGalleryItem();
+  toast('AVATAR DELETED');
+};
+/* randomizer */
+$('randAgain').onclick=async()=>{randState=randomState();await renderChar($('randCanvas'),randState,4);};
+$('randEdit').onclick=()=>enterCustomizer(JSON.parse(JSON.stringify(randState)),1);
+$('randSave').onclick=()=>{
+  saveFrom='randomizer';$('nameInput').value='';
+  $('nameOverlay').classList.add('on');
+  setTimeout(()=>$('nameInput').focus(),60);
+};
+$('randClose').onclick=()=>show('splash');
+let lastShake=0;
+window.addEventListener('devicemotion',e=>{
+  if(!$('randomizer').classList.contains('on'))return;
+  const a=e.accelerationIncludingGravity;if(!a)return;
+  const mag=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);
+  if(mag>42&&Date.now()-lastShake>900){
+    lastShake=Date.now();
+    randState=randomState();renderChar($('randCanvas'),randState,4);
+  }
+});
+/* swipe no customizer */
+let touchStart=null;
+$('charWrap').addEventListener('touchstart',e=>{
+  touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+$('charWrap').addEventListener('touchend',e=>{
+  if(!touchStart||$('colorOverlay').classList.contains('on'))return;
+  const dx=e.changedTouches[0].clientX-touchStart.x;
+  const dy=e.changedTouches[0].clientY-touchStart.y;
+  touchStart=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<42)return;
+  if(Math.abs(dx)>Math.abs(dy))cycleItem(dx<0?1:-1);
+  else setSection(section+(dy<0?1:-1));
+},{passive:true});
+/* overlays: toque fora fecha (como o tap anywhere original) */
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('pointerdown',e=>{if(e.target===o)o.classList.remove('on');});
+});
+/* ---------- boot ---------- */
+(async()=>{
+  try{
+    CAT=await(await fetch('catalog.json')).json();
+    // pre-carrega folhas do primeiro body type
+    const bt=CAT.bodyTypes[0];
+    loadImg('assets/bt0-thumbs.webp');loadImg('assets/extras.webp');
+    for(const cat of['bodies','underwear','expression','hair','shirts','pants','hats'])
+      loadImg('assets/bt0-'+cat+'.webp');
+    $('loading').style.display='none';
+    show('splash');
+    if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  }catch(e){
+    $('loading').innerHTML='<div style="padding:20px;text-align:center">ERROR LOADING</div>';
+    console.error(e);
+  }
+})();
+</script>
+</body>
+</html>
