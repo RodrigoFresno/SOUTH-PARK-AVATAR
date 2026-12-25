@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<title>South Park Avatar Creator</title>
+<title>South Park — Criador de Avatar</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.svg">
 <link rel="icon" href="icon.svg">
 <style>
 @font-face{font-family:'FuturaStd';src:url('about:blank#FuturaStd-ExtraBold.otf') format('opentype');font-weight:800}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{height:100%;background:#000;overflow:hidden}
+html,body{height:100%;background:#000;overflow:hidden;touch-action:manipulation}
 body{font-family:'FuturaStd','Arial Black',Arial,sans-serif;color:#fff}
 #app{position:fixed;inset:0;height:100dvh;background:#111 url('about:blank#ui/fundo-hd.webp') center/cover no-repeat;overflow:hidden}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
   padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .screen.on{display:flex}
-button{background:none;border:0;cursor:pointer;font-family:inherit;color:#fff;padding:0}
+button{touch-action:manipulation;background:none;border:0;cursor:pointer;font-family:inherit;color:#fff;padding:0}
 button img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .btn{position:relative;flex:none}
 .btn:active{filter:brightness(1.15)}
@@ -108,6 +108,9 @@ button img{display:block;width:100%;height:100%;object-fit:contain;pointer-event
 <script src="assets-2.js"></script>
 <script src="assets-3.js"></script>
 <script src="assets-4.js"></script>
+<script src="assets-5.js"></script>
+<script src="assets-6.js"></script>
+<script src="assets-7.js"></script>
 <script src="assets-resolver.js"></script>
 </head>
 <body>
@@ -119,73 +122,73 @@ button img{display:block;width:100%;height:100%;object-fit:contain;pointer-event
     <img class="sp" data-src="ui/splash_southParkText.webp" alt="South Park">
     <img class="ac" data-src="ui/splash_avatarCreatorText.webp" alt="Avatar Creator">
     <img class="key" data-src="ui/splash_keyArt.webp" alt="">
-    <img class="cyo" data-src="ui/splash_createYourOwnText.webp" alt="Create your own South Park character!">
+    <img class="cyo" data-src="ui/splash_createYourOwnText.webp" alt="Crie seu personagem de South Park!">
     <div class="menu">
-      <button class="btn" id="btnNew" data-out="ui/newAvatarBtn_out.webp" data-over="ui/newAvatarBtn_over.webp"><img data-src="ui/newAvatarBtn_out.webp" alt="New Avatar"></button>
-      <button class="btn" id="btnGallery" data-out="ui/editAvatarBtn_out.webp" data-over="ui/editAvatarBtn_over.webp"><img data-src="ui/editAvatarBtn_out.webp" alt="Avatar Gallery"></button>
-      <button class="btn" id="btnRandomizer" data-out="ui/randomizerBtn_out.webp" data-over="ui/randomizerBtn_over.webp"><img data-src="ui/randomizerBtn_out.webp" alt="Randomizer"></button>
+      <button class="btn" id="btnNew" data-out="ui/newAvatarBtn_out.webp" data-over="ui/newAvatarBtn_over.webp"><img data-src="ui/newAvatarBtn_out.webp" alt="Novo avatar"></button>
+      <button class="btn" id="btnGallery" data-out="ui/editAvatarBtn_out.webp" data-over="ui/editAvatarBtn_over.webp"><img data-src="ui/editAvatarBtn_out.webp" alt="Galeria de avatares"></button>
+      <button class="btn" id="btnRandomizer" data-out="ui/randomizerBtn_out.webp" data-over="ui/randomizerBtn_over.webp"><img data-src="ui/randomizerBtn_out.webp" alt="Sorteador"></button>
     </div>
   </section>
 
   <!-- CUSTOMIZER -->
   <section class="screen" id="customizer">
     <div class="topbar">
-      <button class="btn" id="btnNav" data-out="ui/iPhone_navBtn_out.webp" data-over="ui/iPhone_navBtn_over.webp"><img data-src="ui/iPhone_navBtn_out.webp" alt="Navigation"></button>
-      <button class="btn" id="btnSaveShare" data-out="ui/iPhone_ssBtn_out.webp" data-over="ui/iPhone_ssBtn_over.webp"><img data-src="ui/iPhone_ssBtn_out.webp" alt="Save / Share"></button>
+      <button class="btn" id="btnNav" data-out="ui/iPhone_navBtn_out.webp" data-over="ui/iPhone_navBtn_over.webp"><img data-src="ui/iPhone_navBtn_out.webp" alt="Navegação"></button>
+      <button class="btn" id="btnSaveShare" data-out="ui/iPhone_ssBtn_out.webp" data-over="ui/iPhone_ssBtn_over.webp"><img data-src="ui/iPhone_ssBtn_out.webp" alt="Salvar / Compartilhar"></button>
     </div>
     <img id="secTitle" data-src="ui/title_bodyStyle.webp" alt="">
     <div id="charWrap">
       <canvas id="charCanvas" width="1000" height="1280"></canvas>
-      <button class="arrow" id="arrT" data-out="ui/arrow_top.webp" data-over="ui/arrow_topGlow.webp"><img data-src="ui/arrow_top.webp" alt="Previous section"></button>
-      <button class="arrow" id="arrB" data-out="ui/arrow_bottom.webp" data-over="ui/arrow_bottomGlow.webp"><img data-src="ui/arrow_bottom.webp" alt="Next section"></button>
-      <button class="arrow" id="arrL" data-out="ui/arrow_left.webp" data-over="ui/arrow_leftGlow.webp"><img data-src="ui/arrow_left.webp" alt="Previous"></button>
-      <button class="arrow" id="arrR" data-out="ui/arrow_right.webp" data-over="ui/arrow_rightGlow.webp"><img data-src="ui/arrow_right.webp" alt="Next"></button>
+      <button class="arrow" id="arrT" data-out="ui/arrow_top.webp" data-over="ui/arrow_topGlow.webp"><img data-src="ui/arrow_top.webp" alt="Seção anterior"></button>
+      <button class="arrow" id="arrB" data-out="ui/arrow_bottom.webp" data-over="ui/arrow_bottomGlow.webp"><img data-src="ui/arrow_bottom.webp" alt="Próxima seção"></button>
+      <button class="arrow" id="arrL" data-out="ui/arrow_left.webp" data-over="ui/arrow_leftGlow.webp"><img data-src="ui/arrow_left.webp" alt="Anterior"></button>
+      <button class="arrow" id="arrR" data-out="ui/arrow_right.webp" data-over="ui/arrow_rightGlow.webp"><img data-src="ui/arrow_right.webp" alt="Próximo"></button>
     </div>
     <div id="accPage"></div>
     <div id="accGrid"></div>
     <div class="bottombar">
-      <button class="btn" id="btnColor" data-out="ui/iPhone_colorBtn_out.webp" data-over="ui/iPhone_colorBtn_over.webp"><img data-src="ui/iPhone_colorBtn_out.webp" alt="Color"></button>
-      <button class="btn" id="btnRandom" data-out="ui/iPhone_randomBtn_out.webp" data-over="ui/iPhone_randomBtn_over.webp"><img data-src="ui/iPhone_randomBtn_out.webp" alt="Random"></button>
+      <button class="btn" id="btnColor" data-out="ui/iPhone_colorBtn_out.webp" data-over="ui/iPhone_colorBtn_over.webp"><img data-src="ui/iPhone_colorBtn_out.webp" alt="Cor"></button>
+      <button class="btn" id="btnRandom" data-out="ui/iPhone_randomBtn_out.webp" data-over="ui/iPhone_randomBtn_over.webp"><img data-src="ui/iPhone_randomBtn_out.webp" alt="Sortear"></button>
     </div>
   </section>
 
   <!-- GALLERY -->
   <section class="screen" id="gallery">
-    <img class="bigtitle" data-src="ui/ag_avatarGalleryText.webp" alt="Avatar Gallery">
+    <img class="bigtitle" data-src="ui/ag_avatarGalleryText.webp" alt="Galeria de avatares">
     <div class="charbox">
       <canvas id="galCanvas" width="1000" height="1280"></canvas>
-      <button class="arrow" id="galL" data-out="ui/arrow_left.webp" data-over="ui/arrow_leftGlow.webp"><img data-src="ui/arrow_left.webp" alt="Previous"></button>
-      <button class="arrow" id="galR" data-out="ui/arrow_right.webp" data-over="ui/arrow_rightGlow.webp"><img data-src="ui/arrow_right.webp" alt="Next"></button>
+      <button class="arrow" id="galL" data-out="ui/arrow_left.webp" data-over="ui/arrow_leftGlow.webp"><img data-src="ui/arrow_left.webp" alt="Anterior"></button>
+      <button class="arrow" id="galR" data-out="ui/arrow_right.webp" data-over="ui/arrow_rightGlow.webp"><img data-src="ui/arrow_right.webp" alt="Próximo"></button>
     </div>
     <div id="galName"></div>
     <div class="galbtns">
       <div style="display:flex;flex-direction:column;gap:9px">
-        <button class="btn wide" id="galEdit" data-out="ui/iPhone_agEditCharBtn_out.webp" data-over="ui/iPhone_agEditCharBtn_over.webp"><img data-src="ui/iPhone_agEditCharBtn_out.webp" alt="Edit"></button>
-        <button class="btn wide" id="galDelete" data-out="ui/iPhone_agDeleteBtn_out.webp" data-over="ui/iPhone_agDeleteBtn_over.webp" style="width:100%"><img data-src="ui/iPhone_agDeleteBtn_out.webp" alt="Delete"></button>
+        <button class="btn wide" id="galEdit" data-out="ui/iPhone_agEditCharBtn_out.webp" data-over="ui/iPhone_agEditCharBtn_over.webp"><img data-src="ui/iPhone_agEditCharBtn_out.webp" alt="Editar"></button>
+        <button class="btn wide" id="galDelete" data-out="ui/iPhone_agDeleteBtn_out.webp" data-over="ui/iPhone_agDeleteBtn_over.webp" style="width:100%"><img data-src="ui/iPhone_agDeleteBtn_out.webp" alt="Apagar"></button>
       </div>
-      <button class="btn wide" id="galClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+      <button class="btn wide" id="galClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Fechar"></button>
     </div>
   </section>
 
   <!-- RANDOMIZER -->
   <section class="screen" id="randomizer">
-    <img class="bigtitle" data-src="ui/randomizer_randomizerText.webp" alt="Randomizer">
+    <img class="bigtitle" data-src="ui/randomizer_randomizerText.webp" alt="Sorteador">
     <div class="charbox"><canvas id="randCanvas" width="1000" height="1280"></canvas></div>
-    <img class="shake" data-src="ui/randomizer_shakeToRandomizeText.webp" alt="Shake to randomize">
+    <img class="shake" data-src="ui/randomizer_shakeToRandomizeText.webp" alt="Sacuda para sortear">
     <div class="galbtns">
-      <button class="btn wide" id="randAgain" data-out="ui/iPhone_rRandomBtn_out.webp" data-over="ui/iPhone_rRandomBtn_over.webp"><img data-src="ui/iPhone_rRandomBtn_out.webp" alt="Randomize"></button>
+      <button class="btn wide" id="randAgain" data-out="ui/iPhone_rRandomBtn_out.webp" data-over="ui/iPhone_rRandomBtn_over.webp"><img data-src="ui/iPhone_rRandomBtn_out.webp" alt="Sortear"></button>
       <div class="row">
-        <button class="btn" id="randEdit" data-out="ui/iPhone_rEditBtn_out.webp" data-over="ui/iPhone_rEditBtn_over.webp"><img data-src="ui/iPhone_rEditBtn_out.webp" alt="Edit"></button>
-        <button class="btn" id="randSave" data-out="ui/iPhone_rSaveBtn_out.webp" data-over="ui/iPhone_rSaveBtn_over.webp"><img data-src="ui/iPhone_rSaveBtn_out.webp" alt="Save"></button>
+        <button class="btn" id="randEdit" data-out="ui/iPhone_rEditBtn_out.webp" data-over="ui/iPhone_rEditBtn_over.webp"><img data-src="ui/iPhone_rEditBtn_out.webp" alt="Editar"></button>
+        <button class="btn" id="randSave" data-out="ui/iPhone_rSaveBtn_out.webp" data-over="ui/iPhone_rSaveBtn_over.webp"><img data-src="ui/iPhone_rSaveBtn_out.webp" alt="Salvar"></button>
       </div>
-      <button class="btn wide" id="randClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+      <button class="btn wide" id="randClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Fechar"></button>
     </div>
   </section>
 
   <!-- NAVIGATION -->
   <div class="overlay" id="navOverlay">
     <div class="panel" id="navPanel">
-      <img class="ptitle" data-src="ui/navMenu_navigationText.webp" alt="Navigation">
+      <img class="ptitle" data-src="ui/navMenu_navigationText.webp" alt="Navegação">
       <div id="navBtns" style="width:100%"></div>
     </div>
   </div>
@@ -193,38 +196,38 @@ button img{display:block;width:100%;height:100%;object-fit:contain;pointer-event
   <!-- SAVE / SHARE -->
   <div class="overlay" id="ssOverlay">
     <div class="panel" id="ssPanel">
-      <img class="ptitle" data-src="ui/ssMenu_saveShareText.webp" alt="Save / Share">
-      <button class="mbtn" id="ssSaveAvatar"><span>SAVE AVATAR</span></button>
-      <button class="mbtn" id="ssSavePhotos"><span>SAVE TO PHOTOS</span></button>
-      <button class="mbtn" id="ssShare"><span>SHARE</span></button>
-      <button class="mbtn" id="ssClose"><span>CLOSE</span></button>
+      <img class="ptitle" data-src="ui/ssMenu_saveShareText.webp" alt="Salvar / Compartilhar">
+      <button class="mbtn" id="ssSaveAvatar"><span>SALVAR AVATAR</span></button>
+      <button class="mbtn" id="ssSavePhotos"><span>SALVAR NAS FOTOS</span></button>
+      <button class="mbtn" id="ssShare"><span>COMPARTILHAR</span></button>
+      <button class="mbtn" id="ssClose"><span>FECHAR</span></button>
     </div>
   </div>
 
   <!-- NAMING -->
   <div class="overlay" id="nameOverlay">
     <div class="panel" id="namePanel">
-      <img class="ptitle" data-src="ui/ssMenu_namingSAText.webp" alt="Name your avatar">
-      <input id="nameInput" maxlength="24" placeholder="ENTER NAME" autocomplete="off">
-      <button class="mbtn" id="nameSave"><span>SAVE</span></button>
-      <button class="mbtn" id="nameClose"><span>CLOSE</span></button>
+      <img class="ptitle" data-src="ui/ssMenu_namingSAText.webp" alt="Nomeie seu avatar">
+      <input id="nameInput" maxlength="24" placeholder="DIGITE O NOME" autocomplete="off">
+      <button class="mbtn" id="nameSave"><span>SALVAR</span></button>
+      <button class="mbtn" id="nameClose"><span>FECHAR</span></button>
     </div>
   </div>
 
   <!-- COLOR -->
   <div class="overlay" id="colorOverlay">
     <div id="colorPanel">
-      <img class="ptitle" data-src="ui/colorMenu_adjustColorText.webp" alt="Adjust color">
+      <img class="ptitle" data-src="ui/colorMenu_adjustColorText.webp" alt="Ajustar a cor">
       <canvas id="spectrum" width="592" height="204"></canvas>
-      <img class="hint" data-src="ui/colorMenu_tapToSelectText.webp" alt="Tap to select">
-      <button class="btn" id="colorClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+      <img class="hint" data-src="ui/colorMenu_tapToSelectText.webp" alt="Toque para selecionar">
+      <button class="btn" id="colorClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Fechar"></button>
     </div>
   </div>
 
   <!-- INSTRUCTIONS -->
   <div class="overlay" id="instrOverlay">
-    <img class="txt" data-src="ui/instructionsText.webp" alt="Tap the arrows or swipe to navigate">
-    <button class="btn" id="instrClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Close"></button>
+    <img class="txt" data-src="ui/instructionsText.webp" alt="Toque nas setas ou deslize para navegar">
+    <button class="btn" id="instrClose" data-out="ui/iPhone_closeBtn_out.webp" data-over="ui/iPhone_closeBtn_over.webp"><img data-src="ui/iPhone_closeBtn_out.webp" alt="Fechar"></button>
   </div>
 
   <div id="toast"></div>
@@ -235,12 +238,12 @@ button img{display:block;width:100%;height:100%;object-fit:contain;pointer-event
 const $=id=>document.getElementById(id);
 const SECTIONS=[
  {key:'body',   title:'ui/title_bodyStyle.webp',   nav:null},
- {key:'skin',   title:'ui/title_skinTone.webp',    nav:'SKIN TONE'},
- {key:'hair',   title:'ui/title_hairstyle.webp',   nav:'HAIRSTYLE'},
- {key:'shirts', title:'ui/title_top.webp',         nav:'TOPS'},
- {key:'pants',  title:'ui/title_bottoms.webp',     nav:'BOTTOMS'},
- {key:'expression',title:'ui/title_emotion.webp',  nav:'EMOTION'},
- {key:'accessories',title:'ui/title_accessories.webp',nav:'ACCESSORIES'},
+ {key:'skin',   title:'ui/title_skinTone.webp',    nav:'TOM DE PELE'},
+ {key:'hair',   title:'ui/title_hairstyle.webp',   nav:'CABELO'},
+ {key:'shirts', title:'ui/title_top.webp',         nav:'BLUSAS'},
+ {key:'pants',  title:'ui/title_bottoms.webp',     nav:'CALÇAS'},
+ {key:'expression',title:'ui/title_emotion.webp',  nav:'EMOÇÃO'},
+ {key:'accessories',title:'ui/title_accessories.webp',nav:'ACESSÓRIOS'},
 ];
 const ACC_CATS=['hats','eye accessory','facial hair','face feature','neck accessory','chest accessory','hand accessory','mouth accessory','back'];
 const NONE_OK={hair:1,shirts:1,pants:1};
@@ -285,11 +288,36 @@ async function layerCanvas(a,cat,st,scale){
     x.putImageData(id,0,0);
   }
   const col=(st.colors[cat]||{})[a.tg];
-  const skinCol=cat==='bodies'?skinHex(st):null;
-  if((col&&cat!=='bodies')||skinCol){
-    const key=a.s+'|'+a.x+','+a.y+'|'+(skinCol||col)+'|'+scale+'|'+(a.brown?'b':'');
+  const skinCol=(cat==='bodies'||(cat==='extrahead'&&st.skin>0))?skinHex(st):null;
+  if(col||skinCol){
+    const key=a.s+'|'+a.x+','+a.y+'|'+(col||'')+'|'+(skinCol||'')+'|'+scale+'|'+(a.brown?'b':'')+'|'+(a.tintMode||'');
     if(tintCache.has(key))return tintCache.get(key);
     const id=x.getImageData(0,0,c.width,c.height),d=id.data;
+    const tinted=new Uint8Array(c.width*c.height);
+    if(col&&a.tintMode){
+      // tinge so a cor dominante da peca (recorte): resto do desenho intacto
+      const[tr,tg,tb]=hexRGB(col), base=hexRGB(a.base||'ffffff');
+      const bl=Math.max(18,(base[0]+base[1]+base[2])/3);
+      const hue=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx===mn)return[-1,0];
+        let h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;
+        return[h*60,mx?(mx-mn)/mx:0];};
+      const[bh,bs]=hue(base[0],base[1],base[2]);
+      for(let i=0;i<d.length;i+=4){
+        if(d[i+3]<10)continue;
+        const py=Math.floor(i/4/c.width), lum=(d[i]+d[i+1]+d[i+2])/3;
+        let hit=false;
+        if(a.tintMode==='briefs'){
+          const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);
+          hit=py>c.height*0.74&&lum>150&&(mx-mn)<42;
+        }else{
+          const[h,s]=hue(d[i],d[i+1],d[i+2]);
+          if(bs<0.16)hit=s<0.22&&lum>45;
+          else if(h>=0&&s>0.14){let dh=Math.abs(h-bh);dh=Math.min(dh,360-dh);hit=dh<34&&lum>28;}
+        }
+        if(hit){tinted[i/4]=1;const f=Math.min(1.5,Math.max(0.35,lum/bl));
+          d[i]=Math.min(255,tr*f);d[i+1]=Math.min(255,tg*f);d[i+2]=Math.min(255,tb*f);}
+      }
+    }
     if(skinCol){
       const[r,g,b]=hexRGB(skinCol);
       for(let i=0;i<d.length;i+=4){
@@ -297,7 +325,7 @@ async function layerCanvas(a,cat,st,scale){
           d[i]=r;d[i+1]=g;d[i+2]=b;
         }
       }
-    }else{
+    }else if(col&&!a.tintMode){
       const[tr,tg,tb]=hexRGB(col);
       const base=a.base?hexRGB(a.base):[255,255,255];
       const bl=Math.max(12,(base[0]+base[1]+base[2])/3);
@@ -354,7 +382,7 @@ function collectLayers(st){
     }
   };
   add('bodies',0);
-  if(!fullOn)add('underwear',0);
+  if(!fullOn&&st.body!==5)add('underwear',0); // corpo gordo ja vem de cueca
   if(extraHead)for(const a of extraHead.assets)layers.push({cat:'extrahead',a});
   for(const cat of['back','pants','shirts','hair','expression','hats','eye accessory','facial hair',
     'face feature','neck accessory','chest accessory','hand accessory','mouth accessory']){
@@ -484,20 +512,31 @@ async function renderAccGrid(){
   }
 }
 /* ---------- cor ---------- */
+const CAT_PT={'hair':'CABELO','shirts':'BLUSA','pants':'CALÇA','hats':'GORRO',
+ 'eye accessory':'ÓCULOS','facial hair':'BARBA','face feature':'ROSTO','neck accessory':'PESCOÇO',
+ 'chest accessory':'PEITO','hand accessory':'MÃO','mouth accessory':'BOCA','back':'COSTAS',
+ 'bodies':'CUECA','underwear':'CUECA','expression':'EMOÇÃO'};
 function tintableGroups(){
   const key=SECTIONS[section].key,bt=CAT.bodyTypes[state.body];
-  const cats=key==='accessories'?ACC_CATS:[key];
+  const order=[];
+  const push=c=>{if(c&&!order.includes(c))order.push(c);};
+  if(key==='accessories')ACC_CATS.forEach(push);else push(key);
+  ['hats','shirts','hair','pants',...ACC_CATS,'bodies','underwear'].forEach(push);
   const groups=[];
-  for(const cat of cats){
-    const idx=state.sel[cat];if(idx==null||idx<0)continue;
+  for(const cat of order){
+    if(cat==='body'||cat==='skin'||cat==='expression')continue;
+    const idx=cat==='bodies'||cat==='underwear'?0:state.sel[cat];
+    if(idx==null||idx<0)continue;
     const o=bt.parts[cat]&&bt.parts[cat][idx];if(!o)continue;
-    for(const a of o.assets)if(a.tint&&!groups.some(g=>g.cat===cat&&g.tg===a.tg))groups.push({cat,tg:a.tg});
+    for(const a of o.assets)
+      if(a.tint&&!groups.some(g=>g.cat===cat&&g.tg===a.tg))groups.push({cat,tg:a.tg});
+    if(groups.length&&cat===order[0])break;
   }
   return groups;
 }
 async function openColor(){
   const groups=tintableGroups();
-  if(!groups.length){toast('NO COLOR TO ADJUST HERE');return;}
+  if(!groups.length)return;
   colorCat=groups[0].cat;colorGroup=groups[0].tg;
   $('colorOverlay').classList.add('on');
   const img=await loadImg('ui/colorMenu_spectrum.webp');
@@ -530,7 +569,7 @@ async function pickGroupAt(ev){
     if(fx<a.ox||fx>a.ox+a.w||fy<a.oy||fy>a.oy+a.h)continue;
     const c=await layerCanvas(a,cat,state,1);
     const d=c.getContext('2d').getImageData(Math.floor(fx-a.ox),Math.floor(fy-a.oy),1,1).data;
-    if(d[3]>40){colorCat=cat;colorGroup=a.tg;toast('COLOR: '+cat.toUpperCase());return;}
+    if(d[3]>40){colorCat=cat;colorGroup=a.tg;toast('COR: '+(CAT_PT[cat]||cat.toUpperCase()));return;}
   }
 }
 /* ---------- random ---------- */
@@ -554,7 +593,7 @@ function randomState(){
     const idx=s.sel[cat];if(idx<0)continue;
     const o=bt.parts[cat][idx];
     for(const a of o.assets){
-      if(a.tint&&Math.random()<0.35){
+      if(a.tint&&!a.extraTint&&Math.random()<0.35){
         if(!s.colors[cat])s.colors[cat]={};
         s.colors[cat][a.tg]=palette[Math.floor(Math.random()*palette.length)];
       }
@@ -574,7 +613,7 @@ function buildGallery(){
   ];
 }
 async function showGalleryItem(){
-  if(!gallery.length){$('galName').textContent='NO AVATARS';return;}
+  if(!gallery.length){$('galName').textContent='NENHUM AVATAR';return;}
   galIndex=(galIndex+gallery.length)%gallery.length;
   const item=gallery[galIndex];
   $('galName').textContent=item.name;
@@ -593,7 +632,7 @@ async function downloadPNG(st){
   a.download=(st.name||'south-park-avatar').replace(/\s+/g,'-').toLowerCase()+'.png';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast('AVATAR SAVED AS PNG');
+  toast('AVATAR SALVO COMO PNG');
 }
 async function sharePNG(st){
   const blob=await exportPNG(st);
@@ -622,13 +661,13 @@ function buildNav(){
     b.onclick=async()=>{$('navOverlay').classList.remove('on');await setSection(i);};
     wrap.appendChild(b);
   });
-  const so=document.createElement('button');so.className='mbtn';so.innerHTML='<span>START OVER</span>';
+  const so=document.createElement('button');so.className='mbtn';so.innerHTML='<span>RECOMEÇAR</span>';
   so.onclick=async()=>{
     $('navOverlay').classList.remove('on');
     state=blankState();accPage=0;await setSection(0);
   };
   wrap.appendChild(so);
-  const cl=document.createElement('button');cl.className='mbtn';cl.innerHTML='<span>CLOSE</span>';
+  const cl=document.createElement('button');cl.className='mbtn';cl.innerHTML='<span>FECHAR</span>';
   cl.onclick=()=>$('navOverlay').classList.remove('on');
   wrap.appendChild(cl);
 }
@@ -670,7 +709,7 @@ $('nameSave').onclick=()=>{
   const saves=userSaves();saves.push({name,st:JSON.parse(JSON.stringify(st))});
   localStorage.setItem(LS_SAVES,JSON.stringify(saves));
   $('nameOverlay').classList.remove('on');
-  toast('THIS AVATAR HAS BEEN SAVED');
+  toast('AVATAR SALVO');
 };
 $('btnColor').onclick=openColor;
 $('colorClose').onclick=()=>$('colorOverlay').classList.remove('on');
@@ -718,7 +757,7 @@ $('galDelete').onclick=async()=>{
   buildGallery();
   if(galIndex>=gallery.length)galIndex=gallery.length-1;
   await showGalleryItem();
-  toast('AVATAR DELETED');
+  toast('AVATAR APAGADO');
 };
 /* randomizer */
 $('randAgain').onclick=async()=>{randState=randomState();await renderChar($('randCanvas'),randState,4);};
@@ -757,6 +796,9 @@ $('charWrap').addEventListener('touchend',e=>{
 document.querySelectorAll('.overlay').forEach(o=>{
   o.addEventListener('pointerdown',e=>{if(e.target===o)o.classList.remove('on');});
 });
+/* toque unico sempre: sem clique duplo nem zoom */
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 /* ---------- boot ---------- */
 (async()=>{
   try{
@@ -772,7 +814,7 @@ document.querySelectorAll('.overlay').forEach(o=>{
       navigator.serviceWorker.register('sw.js').catch(()=>{});
     }
   }catch(e){
-    $('loading').innerHTML='<div style="padding:20px;text-align:center">ERROR LOADING</div>';
+    $('loading').innerHTML='<div style="padding:20px;text-align:center">ERRO AO CARREGAR</div>';
     console.error(e);
   }
 })();
