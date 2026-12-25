@@ -1,4 +1,4 @@
-const CACHE='south-park-avatar-creator-v3';
+const CACHE='south-park-avatar-creator-v4';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./", "index.html", "catalog.json", "assets-resolver.js", "icon.svg", "apple-touch-icon.svg", "assets-0.js", "assets-1.js", "assets-2.js", "assets-3.js", "assets-4.js", "assets-5.js", "assets-6.js", "assets-7.js"])).then(()=>self.skipWaiting()));
 });
