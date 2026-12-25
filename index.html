@@ -24,12 +24,20 @@ button img{display:block;width:100%;height:100%;object-fit:contain;pointer-event
 .btn:active{filter:brightness(1.15)}
 /* ---------- SPLASH ---------- */
 #splash{justify-content:flex-start}
-#splash .sp{width:min(82vw,400px);margin-top:3dvh}
-#splash .ac{width:min(106vw,550px);max-width:none;margin-top:-1dvh}
-#splash .key{width:min(110vw,570px);max-width:none;margin-top:1dvh}
-#splash .cyo{width:min(98vw,510px);margin-top:0}
-#splash .menu{margin-top:auto;display:flex;flex-direction:column;gap:14px;width:min(96vw,470px)}
+#splash .sp{width:min(82vw,400px,39dvh);margin-top:2dvh}
+#splash .ac{width:min(106vw,550px,48.6dvh);max-width:none;margin-top:-1dvh}
+#splash .key{width:min(110vw,570px,48.8dvh);max-width:none;margin-top:.5dvh}
+#splash .cyo{width:min(98vw,510px,42.4dvh);margin-top:0}
+#splash .menu{margin-top:auto;display:flex;flex-direction:column;gap:14px;width:min(96vw,470px);flex:none}
 #splash .menu .btn{width:100%;aspect-ratio:529/104}
+@media (max-height:760px){
+#splash .sp{width:min(82vw,400px,32.5dvh);margin-top:1dvh}
+#splash .ac{width:min(106vw,550px,40.3dvh)}
+#splash .key{width:min(110vw,570px,40.7dvh)}
+#splash .cyo{width:min(98vw,510px,34.6dvh)}
+#splash .menu{gap:10px;width:min(90vw,440px)}
+}
+@media (max-height:600px){#splash .menu{gap:8px;width:min(84vw,420px)}}
 /* ---------- CUSTOMIZER ---------- */
 .topbar{display:flex;gap:8px;width:100%;max-width:560px}
 .topbar .btn{flex:1;aspect-ratio:300/72}
