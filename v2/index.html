@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<title>South Park Avatar Creator v2</title>
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;font-family:"Open Sans",-apple-system,Helvetica,Arial,sans-serif;touch-action:manipulation}
+#app{display:flex;flex-direction:column;height:100dvh;background:#262626;color:#fff}
+header{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#262626;border-bottom:3px solid #ffcc00}
+header h1{font-size:15px;margin:0;font-weight:800;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden}
+header h1 span{color:#ffcc00}
+.hbtn{flex:0 0 auto;border:0;border-radius:10px;background:#3a3a3a;color:#fff;font-weight:700;font-size:13px;padding:9px 11px;min-height:40px}
+.hbtn:active{background:#ffcc00;color:#262626}
+#btnSalvar{background:#ffcc00;color:#262626}
+#palco{flex:1 1 auto;position:relative;min-height:0;background:#87b5c9;overflow:hidden}
+#tela{position:absolute;inset:0;width:100%;height:100%}
+#carregando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#262626;background:#ffcc00;font-size:16px;z-index:5;text-align:center;padding:20px}
+#painel{flex:0 0 44%;display:flex;flex-direction:column;background:#262626;border-top:3px solid #ffcc00;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
+#categorias{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 8px 4px;scrollbar-width:none}
+#categorias::-webkit-scrollbar,#subcats::-webkit-scrollbar,#cores::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;width:64px;border:2px solid transparent;border-radius:12px;background:#3a3a3a;color:#fff;padding:5px 2px 4px;font-size:10px;font-weight:700;line-height:1.1}
+.cat img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 2px;pointer-events:none}
+.cat.ativa{border-color:#ffcc00;background:#4a4200}
+#subcats{flex:0 0 auto;display:none;gap:6px;overflow-x:auto;padding:4px 8px;scrollbar-width:none}
+.chip{flex:0 0 auto;border:2px solid #555;border-radius:999px;background:#333;color:#fff;font-weight:700;font-size:12px;padding:7px 12px;min-height:34px}
+.chip.ativa{border-color:#ffcc00;background:#ffcc00;color:#262626}
+#coresWrap{flex:0 0 auto;display:none;padding:2px 8px 4px}
+#coresTitulo{font-size:11px;font-weight:800;color:#ffcc00;margin:2px 2px 4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grupoCor{border:2px solid #555;background:#333;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:4px 9px}
+.grupoCor.ativa{border-color:#ffcc00;background:#ffcc00;color:#262626}
+#cores{display:flex;gap:7px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.cor{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:3px solid #555;padding:0}
+.cor.ativa{border-color:#ffcc00;transform:scale(1.12)}
+#grade{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((100vw - 40px)/4);gap:8px;padding:8px;align-content:start;min-height:0}
+.peca{border:3px solid #444;border-radius:14px;background:#f4f4f4;padding:4px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.peca .thumb{width:100%;height:100%;background-repeat:no-repeat;background-position:center;background-size:contain;pointer-events:none}
+.peca.sel{border-color:#ffcc00;background:#fff7cf}
+.peca.nenhuma{font-size:26px;color:#888;font-weight:800;background:#333}
+#toast{position:fixed;left:50%;bottom:calc(44% + 14px);transform:translateX(-50%);background:#262626;color:#ffcc00;border:2px solid #ffcc00;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;white-space:nowrap}
+#apresentacao{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#87b5c9;z-index:4;padding:10px}
+#apresentacao img{max-width:100%;max-height:calc(100% - 52px);object-fit:contain}
+#apresentacaoNome{font-size:26px;font-weight:900;color:#262626;background:#ffcc00;border:3px solid #262626;border-radius:999px;padding:4px 22px;margin-top:8px}
+.galeria-card{border:3px solid #444;border-radius:14px;background:#87b5c9;padding:4px;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#262626}
+.galeria-card img{flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none}
+.galeria-card span{font-size:12px;font-weight:900;background:#ffcc00;border-radius:999px;padding:2px 10px;margin:3px 0 2px;white-space:nowrap}
+.galeria-card.sel{border-color:#ffcc00;background:#a8cddd}
+@media (max-height:700px){#painel{flex-basis:48%}header h1{font-size:13px}.cat{width:58px}.cat img{width:32px;height:32px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <img id="logoImg" alt="South Park Avatar Creator" style="height:34px;flex:0 1 auto;min-width:0"><span style="font-weight:800;color:#ffcc00;flex:1">v2</span>
+    <button class="hbtn" id="btnAleatorio" aria-label="Aleatório">🎲</button>
+    <button class="hbtn" id="btnLimpar">Limpar</button>
+    <button class="hbtn" id="btnSalvar">Salvar PNG</button>
+  </header>
+  <div id="palco"><canvas id="tela" width="746" height="811"></canvas><div id="apresentacao"><img id="apresentacaoImg" alt=""><div id="apresentacaoNome"></div></div><div id="carregando">Carregando o creator…</div></div>
+  <div id="painel">
+    <nav id="categorias" aria-label="Categorias"></nav>
+    <div id="subcats"></div>
+    <div id="ajusteWrap" style="display:none;flex:0 0 auto;padding:2px 8px 4px;align-items:center;gap:8px"><span style="font-size:11px;font-weight:800;color:#ffcc00">Tamanho da peça:</span><button class="hbtn" id="btnMenor" aria-label="Diminuir peça">−</button><span id="ajusteValor" style="font-weight:800;min-width:48px;text-align:center">100%</span><button class="hbtn" id="btnMaior" aria-label="Aumentar peça">+</button><button class="hbtn" id="btnAjusteReset">Resetar</button></div>
+    <div id="coresWrap"><div id="coresTitulo"></div><div id="cores"></div></div>
+    <div id="grade" aria-label="Peças"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="assets-0.js"></script><script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script src="assets-5.js"></script><script src="assets-6.js"></script><script src="assets-7.js"></script><script src="assets-8.js"></script><script src="assets-9.js"></script><script src="assets-10.js"></script><script src="assets-11.js"></script><script src="assets-12.js"></script><script src="assets-13.js"></script><script src="assets-14.js"></script><script src="assets-15.js"></script><script src="assets-16.js"></script><script>
+window.sp2=function(p){if(!p||p.indexOf('data:')===0)return p;var k=p.replace(/\.(png|jpg|jpeg)$/i,'.webp');var b=(window.__SP2_ASSETS__||{})[k];return b?'data:image/webp;base64,'+b:p};
+document.addEventListener('DOMContentLoaded',function(){var l=document.getElementById('logoImg');if(l)l.src=sp2('ui/logo.png')});
+</script><script src="catalogo.js"></script>
+<script>
+"use strict";
+const W=746,H=811;
+const CATS=[
+ {key:"galeria",label:"Galeria",icon:"ui/elenco-btn.png",subs:["galeria"]},
+ {key:"body",label:"Corpo",icon:"ui/body-btn.png",subs:["bodies"]},
+ {key:"eyes",label:"Olhos",icon:"ui/eyes-btn.png",subs:["eyes"]},
+ {key:"mouth",label:"Boca",icon:"ui/mouth-btn.png",subs:["mouth"]},
+ {key:"hair",label:"Cabelo",icon:"ui/hair-btn.png",subs:["hair"]},
+ {key:"top",label:"Camisa",icon:"ui/top-btn.png",subs:["shirts"]},
+ {key:"bottoms",label:"Calça",icon:"ui/bottoms-btn.png",subs:["pants"]},
+ {key:"hats",label:"Chapéu",icon:"ui/hats-btn.png",subs:["hats"]},
+ {key:"faceAccessory",label:"Rosto",icon:"ui/faceAccessory-btn.png",subs:["eye accessory","face feature","facial hair","mouth accessory"]},
+ {key:"bodyAccessory",label:"Acessórios",icon:"ui/bodyAccessory-btn.png",subs:["neck accessory","chest accessory","back"]},
+ {key:"handAccessory",label:"Na mão",icon:"ui/handAccessory-btn.png",subs:["hand accessory"]},
+ {key:"background",label:"Fundo",icon:"ui/background-btn.png",subs:["background"]},
+ {key:"meme",label:"Texto",icon:"ui/meme-btn.png",subs:["meme text"]},
+];
+const SUB_LABEL={"galeria":"Personagens","bodies":"Corpo","eyes":"Olhos","mouth":"Boca","hair":"Cabelo","shirts":"Camisas","pants":"Calças","hats":"Chapéus","eye accessory":"Óculos","face feature":"Rosto","facial hair":"Barba","mouth accessory":"Boca","neck accessory":"Pescoço","chest accessory":"Peito","back":"Costas","hand accessory":"Na mão","background":"Fundos","meme text":"Textos"};
+const OBRIGATORIOS=new Set(["bodies","eyes","background"]);
+const PALETA=["#fcfcfc","#e6e6e6","#dee0c4","#fafdb8","#fcf8d8","#d1cfdc","#c7c3c4","#8f8d9a","#757484","#a0ccc1","#9df4de","#5cd4dc","#01a4a9","#5fc4ad","#34c2a2","#019e89","#236c77","#1b2c26","#9dfa2a","#0ab606","#01902a","#4a810f","#016b20","#024e30","#0f5030","#1c4f46","#045855","#d8ee82","#eef70a","#eccc01","#efa902","#d67f41","#f83403","#bd3f02","#bc0101","#c50101","#efc2e9","#e98bb4","#ef53d9","#ed97d4","#ef6874","#d65580","#a00152","#9841a6","#6e1786","#eaa583","#ef0165","#d9011f","#ac0316","#a00110","#820109","#570825","#42271c","#472519","#eece9c","#eec0b1","#d79a9b","#c69165","#dd8b5f","#8e5202","#8f4035","#452926","#3b1e18","#9e947b","#86786d","#4f5745","#435140","#5d4330","#665a5c","#4c4040","#5a464b","#352e36","#324c84","#313c5b","#242656","#222140","#013b40","#17271c","#221d23","#1e202f","#080808"];
+const PELE=["#f5e3be","#f1dab0","#bca577","#c79e75","#685026","#d25535"];
+const ELENCO=[{"corpo":90001,"olhos":90002,"cabelo":90069,"chapeu":90003,"camisa":90004,"calca":90055,"nome":"Stan","thumb":"elenco-thumb-preset-stan.png"},{"corpo":90005,"olhos":90006,"cabelo":90070,"chapeu":90007,"camisa":90008,"calca":90056,"nome":"Kyle","thumb":"elenco-thumb-preset-kyle.png"},{"corpo":90009,"olhos":90010,"chapeu":90012,"camisa":90013,"calca":90054,"nome":"Cartman","thumb":"elenco-thumb-preset-cartman.png"},{"corpo":90014,"cabelo":90015,"chapeu":90016,"camisa":90017,"calca":90018,"olhos":90068,"nome":"Kenny","thumb":"elenco-thumb-preset-kenny.png"},{"corpo":90019,"olhos":90020,"cabelo":90021,"camisa":90022,"calca":90057,"nome":"Butters","thumb":"elenco-thumb-preset-butters.png"},{"corpo":90023,"olhos":90024,"cabelo":90071,"chapeu":90025,"camisa":90026,"calca":90058,"nome":"Wendy","thumb":"elenco-thumb-preset-wendy.png"},{"corpo":90027,"olhos":90028,"cabelo":90029,"camisa":90030,"calca":90059,"nome":"Tolkien","thumb":"elenco-thumb-preset-tolkien.png"},{"corpo":90031,"olhos":90032,"chapeu":90033,"camisa":90034,"calca":90060,"nome":"Craig","thumb":"elenco-thumb-preset-craig.png"},{"corpo":90035,"olhos":90036,"cabelo":90037,"camisa":90038,"calca":90061,"nome":"Tweek","thumb":"elenco-thumb-preset-tweek.png"},{"corpo":90039,"cabelo":90040,"camisa":90041,"mao":90042,"olhos":90066,"calca":90062,"nome":"Jimmy","thumb":"elenco-thumb-preset-jimmy.png"},{"corpo":90043,"cabelo":90044,"camisa":90045,"olhos":90067,"calca":90063,"nome":"Timmy","thumb":"elenco-thumb-preset-timmy.png"},{"corpo":90046,"olhos":90047,"cabelo":90048,"camisa":90049,"calca":90064,"nome":"Clyde","thumb":"elenco-thumb-preset-clyde.png"},{"corpo":90050,"olhos":90051,"cabelo":90052,"camisa":90053,"calca":90065,"nome":"Bebe","thumb":"elenco-thumb-preset-bebe.png"}];
+const GALERIA=[["Stan","stan.png"],["Kyle","kyle.png"],["Cartman","cartman.png"],["Kenny","kenny.png"],["Kenny sem máscara","kenny-sem-mascara.png"],["Butters","butters.png"],["Wendy","wendy.png"],["Tolkien","tolkien.png"],["Craig","craig.png"],["Tweek","tweek.png"],["Jimmy","jimmy.png"],["Timmy","timmy.png"],["Clyde","clyde.png"],["Bebe","bebe.png"],["Ike","ike.png"],["Chef","chef.png"],["Randy Marsh","randy.png"],["Jesus","jesus.png"],["Diabo","diabo.png"],["Saddam Hussein","saddam.png"],["Terrance","terrance.png"],["Phillip","phillip.png"],["Mr. Hankey","mr-hankey.png"],["Towelie","towelie.png"],["Pip","pip.png"],["Damien","damien.png"],["Gregory","gregory.png"],["Kevin Mephesto","kevin.png"],["Shelly Marsh","shelly.png"],["Sharon Marsh","sharon-marsh.png"],["Vovô Marsh","vovo-marsh.png"],["Gerald Broflovski","gerald.png"],["Sheila Broflovski","sheila.png"],["Liane Cartman","liane-cartman.png"],["Stuart McCormick","stuart.png"],["Carol McCormick","carol.png"],["Stephen Stotch","stephen-stotch.png"],["Linda Stotch","linda-stotch.png"],["Steve Black","steve-black.png"],["Linda Black","linda-black.png"],["Richard Tweak","richard-tweak.png"],["Sra. Tweak","sra-tweak.png"],["Thomas Tucker","thomas-tucker.png"],["Laura Tucker","laura-tucker.png"],["Roger Donovan","roger-donovan.png"],["Betsy Donovan","betsy-donovan.png"],["Ryan Valmer","ryan-valmer.png"],["Sarah Valmer","sarah-valmer.png"],["Sr. Garrison","sr-garrison.png"],["Sr. Mackey","sr-mackey.png"],["Diretoria Victoria","diretoria-victoria.png"],["Sra. Crabtree","sra-crabtree.png"],["Sr. Adler","sr-adler.png"],["Big Gay Al","big-gay-al.png"],["Dr. Mephesto","dr-mephesto.png"],["Oficial Barbrady","barbrady.png"],["Jimbo Kern","jimbo.png"],["Ned Gerblansky","ned.png"],["Prefeita McDaniels","prefeita.png"],["Padre Maxi","padre-maxi.png"]];
+let galeriaAtual=0;
+function mostrarGaleria(i){galeriaAtual=i;const[nome,arq]=GALERIA[i];$("apresentacaoImg").src=sp2("galeria/"+arq);$("apresentacaoImg").alt=nome;$("apresentacaoNome").textContent=nome;$("apresentacao").style.display="flex";$("carregando").style.display="none";montarGrade()}
+function esconderGaleria(){$("apresentacao").style.display="none"}
+const ITENS=window.CATALOGO.itens, POR_ID={};
+ITENS.forEach(i=>POR_ID[i.id]=i);
+const porTipo={}; ITENS.forEach(i=>{(porTipo[i.tipo]=porTipo[i.tipo]||[]).push(i)});
+// estado: tipo -> {id, cores:{grupo:hex}}
+let sel={}, pele=PELE[0];
+function padrao(){
+  sel={};
+  const pad={bodies:14978,eyes:15017,mouth:15361,background:14943};
+  Object.keys(pad).forEach(t=>{if(POR_ID[pad[t]])sel[t]={id:pad[t],cores:{}}});
+  pele=PELE[0];
+}
+padrao();
+let catAtual=CATS[0], subAtual="galeria", grupoCorAtual="primary";
+const $=id=>document.getElementById(id);
+const cacheImg={};
+function img(src){return cacheImg[src]||(cacheImg[src]=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=sp2(src)}))}
+function toast(t){const e=$("toast");e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1600)}
+// anti zoom toque duplo
+let ultimoToque=0;
+document.addEventListener("touchend",e=>{const n=Date.now();if(n-ultimoToque<320&&e.cancelable)e.preventDefault();ultimoToque=n},{passive:false});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+
+function camadas(){
+  const anula=!!(sel["hats"]&&POR_ID[sel["hats"].id]&&POR_ID[sel["hats"].id].anulaCabeca);
+  const anulaCabelo=!!(sel["hats"]&&POR_ID[sel["hats"].id]&&POR_ID[sel["hats"].id].anulaCabelo);
+  const segurando=!!(sel["hand accessory"]&&POR_ID[sel["hand accessory"].id]&&POR_ID[sel["hand accessory"].id].segura);
+  const lista=[];
+  Object.keys(sel).forEach(tipo=>{
+    if(anula&&["hair","eyes","mouth","face feature","facial hair","eye accessory","mouth accessory"].includes(tipo))return;
+    if(anulaCabelo&&tipo==="hair")return; // touca do Cartman anula o cabelo
+    const item=POR_ID[sel[tipo].id]; if(!item)return;
+    item.partes.forEach(p=>{
+      if(p.mascara)return;
+      if(anula&&tipo==="bodies"&&p.nome.startsWith("Ovo-"))return;
+      if(tipo==="bodies"){
+        if(segurando&&p.nome.startsWith("'hands'"))return;
+        if(!segurando&&p.nome.startsWith("'holdingHands'"))return;
+      }
+      lista.push({item,tipo,p,cores:sel[tipo].cores,ajuste:sel[tipo].ajuste||1});
+    });
+  });
+  lista.sort((a,b)=>a.p.z-b.p.z);
+  return lista;
+}
+function mascaraCabelo(){
+  const chapeu=sel["hats"]&&POR_ID[sel["hats"].id];
+  if(!chapeu)return null;
+  const m=chapeu.partes.find(p=>p.mascara);
+  return m||null;
+}
+async function desenharEm(ctx,escala){
+  ctx.clearRect(0,0,W*escala,H*escala);
+  ctx.save();ctx.scale(escala,escala);
+  const lista=camadas(), mask=mascaraCabelo();
+  for(const {item,tipo,p,cores,ajuste} of lista){
+    let im; try{im=await img("pecas/"+p.arq)}catch(e){continue}
+    const ehPele=tipo==="bodies"&&/^(Head|Torso|'hands'|'holdingHands')/.test(p.nome);
+    let cor=null;
+    if(p.grupo)cor=(cores[p.grupo])||("#"+p.tint);
+    else if(ehPele)cor=pele;
+    let esc=ajuste||1;
+    if(tipo==="hair"&&sel["bodies"]&&sel["bodies"].id===90009&&item.id!==90011)esc*=1.18; // cabelo comum redimensionado pra cabeça do Cartman
+    const dw=Math.round(p.w*esc),dh=Math.round(p.h*esc),dx=Math.round(p.x+p.w/2-dw/2),dy=Math.round(p.y+p.h/2-dh/2);
+    const off=document.createElement("canvas");off.width=p.w;off.height=p.h;
+    const octx=off.getContext("2d");octx.drawImage(im,0,0,p.w,p.h);
+    if(cor&&cor.toLowerCase()!=="#ffffff"){
+      octx.globalCompositeOperation="multiply";octx.fillStyle=cor;octx.fillRect(0,0,p.w,p.h);
+      octx.globalCompositeOperation="destination-in";octx.drawImage(im,0,0,p.w,p.h);
+    }
+    if(tipo==="hair"&&mask){
+      try{
+        const mim=await img("pecas/"+mask.arq);
+        const mc=document.createElement("canvas");mc.width=W;mc.height=H;
+        const mctx=mc.getContext("2d");mctx.drawImage(off,dx,dy,dw,dh);
+        mctx.globalCompositeOperation="destination-in";mctx.drawImage(mim,mask.x,mask.y);
+        ctx.drawImage(mc,0,0);continue;
+      }catch(e){}
+    }
+    ctx.drawImage(off,dx,dy,dw,dh);
+  }
+  ctx.restore();
+}
+let desenhando=false,pendente=false;
+async function redesenhar(){
+  if(desenhando){pendente=true;return}
+  desenhando=true;
+  const c=$("tela"),palco=$("palco");
+  const escala=Math.max(palco.clientWidth/W,palco.clientHeight/H);
+  const dpr=Math.min(window.devicePixelRatio||1,3);
+  c.width=Math.round(W*escala*dpr);c.height=Math.round(H*escala*dpr);
+  c.style.width=(W*escala)+"px";c.style.height=(H*escala)+"px";
+  c.style.left=((palco.clientWidth-W*escala)/2)+"px";c.style.top=((palco.clientHeight-H*escala)/2)+"px";
+  await desenharEm(c.getContext("2d"),escala*dpr);
+  $("carregando").style.display="none";
+  desenhando=false;
+  if(pendente){pendente=false;redesenhar()}
+}
+function gruposCor(item){
+  const g=[];item.partes.forEach(p=>{if(p.grupo&&!g.find(x=>x.grupo===p.grupo))g.push({grupo:p.grupo,label:p.rotulo||p.grupo})});
+  const ordem=["primary","secondary","tertiary","quaternary","quinary","senary","septenary","octonary"];
+  return g.sort((a,b)=>ordem.indexOf(a.grupo)-ordem.indexOf(b.grupo));
+}
+function montarCategorias(){
+  const nav=$("categorias");nav.innerHTML="";
+  CATS.forEach(cat=>{
+    const b=document.createElement("button");b.className="cat"+(cat===catAtual?" ativa":"");
+    b.innerHTML=`<img src="${sp2(cat.icon)}" alt="">${cat.label}`;
+    b.onclick=()=>{catAtual=cat;subAtual=cat.subs.find(s=>(porTipo[s]||[]).length)||cat.subs[0];grupoCorAtual="primary";montarCategorias();montarSubcats();montarCores();if(cat.key==="galeria")mostrarGaleria(galeriaAtual);else{esconderGaleria();montarGrade();redesenhar()}};
+    nav.appendChild(b);
+  });
+}
+function montarSubcats(){
+  const el=$("subcats");el.innerHTML="";
+  const subs=catAtual.subs.filter(s=>(porTipo[s]||[]).length);
+  el.style.display=subs.length>1?"flex":"none";
+  subs.forEach(s=>{
+    const b=document.createElement("button");b.className="chip"+(s===subAtual?" ativa":"");b.textContent=SUB_LABEL[s]||s;
+    b.onclick=()=>{subAtual=s;grupoCorAtual="primary";montarSubcats();montarGrade();montarCores()};
+    el.appendChild(b);
+  });
+}
+function aplicarPreset(pre){
+  const fundo=sel["background"]?sel["background"].id:14943;
+  sel={background:{id:fundo,cores:{}},bodies:{id:pre.corpo,cores:{}},eyes:{id:pre.olhos,cores:{}}};
+  if(pre.boca)sel["mouth"]={id:pre.boca,cores:{}};
+  if(pre.cabelo)sel["hair"]={id:pre.cabelo,cores:{}};
+  if(pre.chapeu)sel["hats"]={id:pre.chapeu,cores:{}};
+  if(pre.camisa)sel["shirts"]={id:pre.camisa,cores:{}};
+  if(pre.calca)sel["pants"]={id:pre.calca,cores:{}};
+  if(pre.mao)sel["hand accessory"]={id:pre.mao,cores:{}};
+  montarGrade();montarCores();redesenhar();toast(pre.nome+" pronto pra editar ✓");
+}
+function montarGrade(){
+  const g=$("grade");g.innerHTML="";g.scrollTop=0;
+  if(subAtual==="galeria"){
+    g.style.gridTemplateColumns="repeat(3,1fr)";g.style.gridAutoRows="calc((100vw - 32px)/3 + 28px)";
+    GALERIA.forEach(([nome,arq],i)=>{
+      const b=document.createElement("button");
+      b.className="galeria-card"+(i===galeriaAtual?" sel":"");
+      b.title=nome;b.setAttribute("aria-label",nome);
+      b.innerHTML=`<img src="${sp2('galeria/'+arq)}" alt="" loading="lazy"><span>${nome}</span>`;
+      b.onclick=()=>mostrarGaleria(i);g.appendChild(b);
+    });
+    return;
+  }
+  g.style.gridTemplateColumns="repeat(4,1fr)";g.style.gridAutoRows="calc((100vw - 40px)/4)";
+  const itens=(porTipo[subAtual]||[]).filter(i=>i.partes.length||subAtual==="background");
+  if(!OBRIGATORIOS.has(subAtual)){
+    const b=document.createElement("button");b.className="peca nenhuma"+(!sel[subAtual]?" sel":"");b.textContent="✕";b.title="Nenhum";
+    b.onclick=()=>{delete sel[subAtual];montarGrade();montarCores();redesenhar()};
+    g.appendChild(b);
+  }
+  itens.forEach(item=>{
+    const b=document.createElement("button");
+    b.className="peca"+(sel[subAtual]&&sel[subAtual].id===item.id?" sel":"");
+    b.title=item.nome;b.setAttribute("aria-label",item.nome);
+    const d=document.createElement("div");d.className="thumb";
+    d.style.backgroundImage=`url(${sp2('thumbs/'+item.thumb)})`;
+    b.appendChild(d);
+    b.onclick=()=>{
+      if(sel[subAtual]&&sel[subAtual].id===item.id&&!OBRIGATORIOS.has(subAtual)){delete sel[subAtual]}
+      else sel[subAtual]={id:item.id,cores:(sel[subAtual]&&sel[subAtual].id===item.id)?sel[subAtual].cores:{}};
+      if(subAtual==="bodies"){const mapa={14978:0,14979:1,14980:3,14981:4,14982:5};if(mapa[item.id]!==undefined)pele=PELE[mapa[item.id]]}
+      grupoCorAtual="primary";montarGrade();montarCores();redesenhar();
+    };
+    g.appendChild(b);
+  });
+}
+function montarAjuste(){const w=$("ajusteWrap");const tem=subAtual!=="galeria"&&sel[subAtual];w.style.display=tem?"flex":"none";if(tem)$("ajusteValor").textContent=Math.round((sel[subAtual].ajuste||1)*100)+"%"}
+function montarCores(){montarAjuste();
+  const wrap=$("coresWrap"),tit=$("coresTitulo"),cores=$("cores");
+  tit.innerHTML="";cores.innerHTML="";
+  if(subAtual==="bodies"){
+    if(sel["bodies"]&&POR_ID[sel["bodies"].id]&&POR_ID[sel["bodies"].id].elenco){wrap.style.display="none";return}
+    wrap.style.display="block";
+    tit.innerHTML="<span>Tom de pele:</span>";
+    PELE.forEach(c=>{
+      const b=document.createElement("button");b.className="cor"+(pele===c?" ativa":"");b.style.background=c;b.setAttribute("aria-label","Tom de pele "+c);
+      b.onclick=()=>{pele=c;montarCores();redesenhar()};cores.appendChild(b);
+    });
+    return;
+  }
+  const atual=sel[subAtual]&&POR_ID[sel[subAtual].id];
+  const grupos=atual?gruposCor(atual):[];
+  if(!grupos.length){wrap.style.display="none";return}
+  wrap.style.display="block";
+  if(!grupos.find(g=>g.grupo===grupoCorAtual))grupoCorAtual=grupos[0].grupo;
+  tit.innerHTML="<span>Cor:</span>";
+  grupos.forEach(g=>{
+    const b=document.createElement("button");b.className="grupoCor"+(g.grupo===grupoCorAtual?" ativa":"");
+    b.textContent={Main:"Principal",Front:"Frente",Trim:"Detalhe",Back:"Costas",Shirt:"Camisa",Belt:"Cinto"}[g.label]||g.label;
+    b.onclick=()=>{grupoCorAtual=g.grupo;montarCores()};tit.appendChild(b);
+  });
+  const corAtual=sel[subAtual].cores[grupoCorAtual]||("#"+(atual.partes.find(p=>p.grupo===grupoCorAtual)||{}).tint);
+  PALETA.forEach(c=>{
+    const b=document.createElement("button");b.className="cor"+(corAtual&&corAtual.toLowerCase()===c?" ativa":"");b.style.background=c;b.setAttribute("aria-label","Cor "+c);
+    b.onclick=()=>{sel[subAtual].cores[grupoCorAtual]=c;montarCores();redesenhar()};cores.appendChild(b);
+  });
+}
+function mudarAjuste(f){if(!sel[subAtual])return;sel[subAtual].ajuste=Math.min(1.8,Math.max(0.5,(sel[subAtual].ajuste||1)*f));montarAjuste();redesenhar()}
+$("btnMenor").onclick=()=>mudarAjuste(0.95);
+$("btnMaior").onclick=()=>mudarAjuste(1.05);
+$("btnAjusteReset").onclick=()=>{if(sel[subAtual])sel[subAtual].ajuste=1;montarAjuste();redesenhar()};
+$("btnAleatorio").onclick=()=>{if(subAtual==="galeria"){mostrarGaleria(Math.floor(Math.random()*GALERIA.length));toast(GALERIA[galeriaAtual][0]+" 🎲");return}
+  CATS.forEach(cat=>cat.subs.forEach(tipo=>{
+    const itens=(porTipo[tipo]||[]).filter(i=>i.partes.length&&i.aleatorio);
+    if(!itens.length)return;
+    if(!OBRIGATORIOS.has(tipo)&&Math.random()<0.25){delete sel[tipo];return}
+    const item=itens[Math.floor(Math.random()*itens.length)];
+    const cores={};gruposCor(item).forEach(g=>{if(Math.random()<0.6)cores[g.grupo]=PALETA[Math.floor(Math.random()*PALETA.length)]});
+    sel[tipo]={id:item.id,cores};
+  }));
+  pele=PELE[Math.floor(Math.random()*PELE.length)];
+  montarGrade();montarCores();redesenhar();toast("Personagem aleatório! 🎲");
+};
+$("btnLimpar").onclick=()=>{if(subAtual==="galeria"){mostrarGaleria(0);toast("Stan");return}padrao();montarGrade();montarCores();redesenhar();toast("Começando do zero")};
+$("btnSalvar").onclick=async()=>{if(subAtual==="galeria"){const[nome,arq]=GALERIA[galeriaAtual];const a=document.createElement("a");a.download=nome.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.href=sp2("galeria/"+arq);a.click();toast(nome+" em HD ✓");return}
+  toast("Gerando PNG…");
+  const escala=2; // 1492x1622 a partir das peças 746x811
+  const c=document.createElement("canvas");c.width=W*escala;c.height=H*escala;
+  await desenharEm(c.getContext("2d"),escala);
+  const a=document.createElement("a");a.download="south-park-avatar-v2.png";a.href=c.toDataURL("image/png");a.click();
+  toast("PNG salvo (1492×1622) ✓");
+};
+window.addEventListener("resize",()=>redesenhar());
+montarCategorias();montarSubcats();montarCores();mostrarGaleria(0);redesenhar();
+</script>
+</body>
+</html>
